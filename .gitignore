@@ -90,3 +90,7 @@ onpe-scraper/data/onpe/
 onpe-scraper/data/*cookies*.json
 onpe_etl/data/.waf_sesion.json
 onpe_etl/__pycache__/
+
+# Salidas de los scripts de descubrimiento: llevan el token de la sesion ONPE
+onpe_etl/data/login*.json
+onpe_etl/data/.token.txt
