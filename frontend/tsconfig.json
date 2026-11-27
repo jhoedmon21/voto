@@ -16,5 +16,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "// include": "Sólo se compila lo que cuelga de main.tsx (segunda vuelta). El tablero de primera vuelta quedó archivado y referencia módulos eliminados, así que no debe entrar al build.",
+  "include": ["src/main.tsx", "src/vite-env.d.ts"]
 }

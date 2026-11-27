@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cómputo Arequipa 2026 · Diapositivas del manual</title>
+<style>
+  :root {
+    --tinta: #1d1d1f;
+    --tinta-2: #48484a;
+    --gris: #6e6e73;
+    --gris-2: #a1a1a6;
+    --niebla: #f6f6f7;
+    --linea: #e4e4e8;
+    --rojo: #ec2d25;
+    --rojo-osc: #c21c16;
+    --verde: #0e7a4a;
+    --ambar: #8a5410;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display",
+      "Segoe UI", Inter, system-ui, sans-serif;
+    --mono: "SFMono-Regular", "SF Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #0f0f10;
+    color: var(--tinta);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  /* El escenario se escala para caber en la ventana manteniendo 16:9. */
+  #escenario { position: fixed; inset: 0; display: grid; place-items: center; }
+  #pila {
+    width: 1280px; height: 720px; position: relative;
+    transform-origin: center center;
+    background: var(--niebla);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 54px 64px 62px;
+    display: none;
+    flex-direction: column;
+    background: var(--niebla);
+  }
+  .slide.activa { display: flex; }
+  .kicker {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gris);
+  }
+  .kicker::before {
+    content: ""; width: 18px; height: 2px; background: var(--rojo);
+  }
+  h1 {
+    margin: 18px 0 0; font-size: 62px; line-height: 1.02;
+    letter-spacing: -0.035em; font-weight: 650;
+  }
+  h2 {
+    margin: 14px 0 0; font-size: 38px; line-height: 1.08;
+    letter-spacing: -0.03em; font-weight: 620;
+  }
+  .bajada { margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: var(--tinta-2); max-width: 62ch; }
+  .contenido { flex: 1; min-height: 0; margin-top: 26px; display: flex; gap: 30px; }
+  .contenido.bloque { display: flex; flex-direction: column; justify-content: center; }
+  .contenido.bloque .pasos, .contenido.bloque .destacado { width: 100%; }
+  .col { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .col-img { flex: 1.35; }
+  .col-txt { flex: 1; }
+  figure { margin: 0; display: flex; flex-direction: column; height: 100%; justify-content: center; }
+  figure img {
+    width: 100%; max-height: 472px; object-fit: contain; object-position: top center;
+    border-radius: 12px; border: 1px solid var(--linea); background: #fff;
+    box-shadow: 0 14px 34px rgba(29, 29, 31, 0.10);
+  }
+  figure.movil img { max-height: 500px; width: auto; max-width: 100%; margin: 0 auto; }
+  figcaption { margin-top: 10px; font-size: 11.5px; color: var(--gris); text-align: center; }
+  ul.lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  ul.lista li { position: relative; padding-left: 22px; font-size: 15.5px; line-height: 1.45; color: var(--tinta-2); }
+  ul.lista li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--rojo);
+  }
+  ul.lista li b { color: var(--tinta); font-weight: 620; }
+  .nota {
+    margin-top: 18px; padding: 13px 16px; border-radius: 10px;
+    background: #fff; border: 1px solid var(--linea);
+    font-size: 12.5px; line-height: 1.5; color: var(--tinta-2);
+  }
+  .nota b { color: var(--tinta); }
+  .nota.roja { background: #fdf3f2; border-color: #f2d3d0; color: #a82b24; }
+
+  /* Portada */
+  .portada { justify-content: space-between; }
+  .portada .arriba { display: flex; align-items: center; justify-content: space-between; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca img { width: 42px; height: 42px; border-radius: 10px; background: #fff; padding: 3px; border: 1px solid var(--linea); }
+  .marca p { margin: 0; font-size: 13px; line-height: 1.35; }
+  .marca p b { display: block; font-size: 14px; }
+  .marca p span { color: var(--gris); }
+  .pastilla {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+    border: 1px solid var(--linea); border-radius: 999px; padding: 7px 14px;
+    color: var(--tinta-2); background: #fff;
+  }
+  .portada h1 { font-size: 76px; max-width: 15ch; }
+  .portada h1 em { font-style: normal; color: var(--rojo); }
+  .portada .pie {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--linea); padding-top: 18px;
+    font-size: 12.5px; color: var(--gris);
+  }
+  .cifras { display: flex; gap: 42px; margin-top: 26px; }
+  .cifras div b { display: block; font-family: var(--mono); font-size: 32px; letter-spacing: -0.03em; }
+  .cifras div span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gris); }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 12px; overflow: hidden; }
+  thead th {
+    text-align: left; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gris); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--linea);
+  }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid #f0f0f2; color: var(--tinta-2); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody td:first-child { color: var(--tinta); font-weight: 600; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 600; }
+  .chip.ok { background: #f1f8f4; color: var(--verde); }
+  .chip.warn { background: #fff8e9; color: var(--ambar); }
+  .chip.bad { background: #fdf3f2; color: var(--rojo-osc); }
+  .chip.neutro { background: #f5f5f7; color: var(--gris); }
+
+  /* Pasos y tarjetas */
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .paso { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 18px; }
+  .paso b { display: block; font-family: var(--mono); font-size: 12px; color: var(--rojo-osc); }
+  .paso h3 { margin: 8px 0 6px; font-size: 16px; letter-spacing: -0.015em; }
+  .paso p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--tinta-2); }
+  .destacado {
+    margin-top: 18px; padding: 16px 18px; border-radius: 12px;
+    background: #1d1d1f; color: #fff; font-size: 13.5px; line-height: 1.5;
+  }
+  .destacado b { color: #ffb3ad; }
+
+  /* Notas del expositor */
+  #notas {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    max-height: 42vh; overflow: auto;
+    background: rgba(17, 17, 18, 0.96); color: #f2f2f4;
+    padding: 18px 26px 22px; font-size: 14px; line-height: 1.55;
+    display: none; border-top: 2px solid var(--rojo);
+  }
+  #notas.visible { display: block; }
+  #notas .rotulo { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #a1a1a6; margin-bottom: 6px; }
+  #notas p { margin: 0 0 6px; }
+  .notas { display: none; }
+
+  /* Controles */
+  #barra { position: fixed; top: 0; left: 0; height: 3px; background: var(--rojo); z-index: 30; transition: width 0.2s ease; }
+  #contador {
+    position: fixed; right: 22px; bottom: 16px; z-index: 25;
+    font-family: var(--mono); font-size: 12px; color: #d7d7dc;
+    background: rgba(17, 17, 18, 0.72); padding: 6px 10px; border-radius: 999px;
+  }
+  #pista {
+    position: fixed; left: 22px; bottom: 16px; z-index: 25;
+    font-size: 11.5px; color: #b9b9c0; background: rgba(17, 17, 18, 0.72);
+    padding: 6px 11px; border-radius: 999px;
+  }
+  #pista kbd {
+    font-family: var(--mono); font-size: 10.5px; background: #2a2a2c;
+    border-radius: 4px; padding: 1px 5px; color: #fff;
+  }
+  body.con-notas #contador, body.con-notas #pista { bottom: calc(42vh + 16px); }
+
+  @media print {
+    body { overflow: visible; background: #fff; }
+    #escenario { position: static; display: block; }
+    #pila { transform: none !important; width: 100%; height: auto; box-shadow: none; border-radius: 0; }
+    .slide { position: relative; display: flex !important; height: 720px; page-break-after: always; }
+    #notas, #barra, #contador, #pista { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="escenario"><div id="pila">
+
+  <!-- 1 · Portada -->
+  <section class="slide activa portada">
+    <div class="arriba">
+      <div class="marca">
+        <img src="../../frontend/public/logo-fuerza-arequipena.png" alt="" onerror="this.style.visibility='hidden'" />
+        <p><b>Fuerza Arequipeña</b><span>Cómputo electoral · Arequipa 2026</span></p>
+      </div>
+      <span class="pastilla">Manual de uso</span>
+    </div>
+    <div>
+      <p class="kicker">Segunda elección regional · 6 de diciembre de 2026</p>
+      <h1>Dos fórmulas.<br /><em>Una decisión.</em></h1>
+      <p class="bajada">
+        Sala de cómputo del balotaje: digitación de actas, validación S0–S9 y
+        resultados territoriales con el alcance de cada rol.
+      </p>
+      <div class="cifras">
+        <div><b>491</b><span>locales</span></div>
+        <div><b>4.194</b><span>mesas</span></div>
+        <div><b>109</b><span>distritos</span></div>
+        <div><b>7</b><span>roles</span></div>
+      </div>
+    </div>
+    <div class="pie">
+      <span>Recorrido en video: <code>video/recorrido.mp4</code></span>
+      <span>← → para avanzar · N para las notas</span>
+    </div>
+    <aside class="notas">
+      Abrir con esta portada mientras se reparte el material. Recordar que el
+      sistema es un cómputo propio y no el cómputo oficial de la ONPE. El
+      recorrido en video dura 30 segundos y sirve como introducción rápida antes
+      de entrar pantalla por pantalla.
+    </aside>
+  </section>
+
+  <!-- 2 · Qué es -->
+  <section class="slide">
+    <p class="kicker">La aplicación</p>
+    <h2>Tres cosas en un solo lugar</h2>
+    <div class="contenido">
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Digitación de actas</b> — manual, por Excel o desde el teléfono, con el acta de papel como única fuente.</li>
+          <li><b>Validación normativa</b> — reglas S0–S9: el acta se guarda tal como está y sólo lo que cuadra suma al cómputo.</li>
+          <li><b>Resultados territoriales</b> — marcador, provincias, distritos, mapa y cobertura, recortados al alcance de cada usuario.</li>
+        </ul>
+        <div class="nota">
+          <b>Una sola regla de oro:</b> el sistema no corrige ni promedia. Marca lo
+          dudoso, lo deja fuera del cómputo y lo audita.
+        </div>
+      </div>
+      <figure class="col col-img">
+        <img src="img/02-sala-computo.png" alt="Sala de cómputo" />
+        <figcaption>Sala de cómputo, el tablero que se deja abierto durante la jornada.</figcaption>
+      </figure>
+    </div>
+    <aside class="notas">
+      Enfatizar que las tres piezas comparten los mismos datos: lo que se digita
+      en el teléfono aparece en la sala, y lo que se carga por Excel pasa por el
+      mismo validador. La regla de oro es la frase que hay que repetir al equipo:
+      guardar todo, contabilizar sólo lo que se puede probar.
+    </aside>
+  </section>
+
+  <!-- 3 · Roles -->
+  <section class="slide">
+    <p class="kicker">Permisos</p>
+    <h2>Cada rol ve su territorio, también al escribir</h2>
+    <div class="contenido">
+      <div class="col col-txt" style="flex: 1.25;">
+        <table>
+          <thead><tr><th>Rol</th><th>Alcance</th><th>Puede</th></tr></thead>
+          <tbody>
+            <tr><td>Super Admin</td><td>Región</td><td>Todo, incluida la rectificación con motivo</td></tr>
+            <tr><td>Digitador Global</td><td>Región</td><td>Digitar y rectificar; no administra cuentas</td></tr>
+            <tr><td>Coord. Provincial</td><td>Provincia</td><td>Digitar, usuarios y personeros de su ámbito</td></tr>
+            <tr><td>Coord. Distrital</td><td>Distrito</td><td>Digitar, usuarios y personeros de su distrito</td></tr>
+            <tr><td>Coord. Local</td><td>Sus colegios</td><td>Digitar las actas de sus locales</td></tr>
+            <tr><td>Personero / Delegado</td><td>Sus mesas</td><td>Digitar el acta de sus mesas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col col-txt">
+        <div class="nota">
+          El alcance lo aplica el <b>servidor</b>, no la pantalla: abrir o guardar el
+          acta de una mesa ajena responde <b>403</b>.
+        </div>
+        <div class="nota">
+          Una cuenta territorial <b>sin asignación</b> no ve la región: la pantalla
+          lo dice («Sin distrito/colegio asignado»).
+        </div>
+        <div class="nota">
+          El <b>Excel</b> se genera por distrito y se carga completo, venga del
+          distrito que venga: cada fila se resuelve por su número de mesa.
+        </div>
+      </div>
+    </div>
+    <aside class="notas">
+      Este es el punto que más preguntas genera. Explicar con un ejemplo: un
+      coordinador de Paucarpata puede digitar las actas de sus colegios y no las
+      de Cayma, aunque escriba el número de mesa a mano. La única excepción de
+      lectura amplia es el Excel, porque es una consolidación por número de mesa.
+    </aside>
+  </section>
+
+  <!-- 4 · Acceso -->
+  <section class="slide">
+    <p class="kicker">Entrar al sistema</p>
+    <h2>Acceso institucional, sin registro público</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/01-acceso.png" alt="Pantalla de acceso" />
+        <figcaption>Correo institucional y contraseña asignados por el administrador del ámbito.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li>La <b>sesión dura 12 horas</b> y se cierra sola al expirar.</li>
+          <li>Si aparece «tu sesión venció», se descarta el aviso y se vuelve a entrar.</li>
+          <li>Las cuentas nuevas quedan con <b>clave inicial</b>: el panel de Usuarios lo indica.</li>
+          <li>El pie declara el proceso: <b>6 dic 2026 · 109 distritos · Ley 27683</b>.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      Recordar que el acceso se entrega por WhatsApp desde el panel de Usuarios y
+      que la primera clave se cambia por el mismo canal. Si alguien no puede
+      entrar, primero verificar que la cuenta esté activa y que el alcance
+      territorial esté cargado: sin alcance, la pantalla se ve vacía.
+    </aside>
+  </section>
+
+  <!-- 5 · Sala -->
+  <section class="slide">
+    <p class="kicker">Sala de cómputo</p>
+    <h2>El marcador, el avance y dónde duele</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/02-sala-computo.png" alt="Sala de cómputo" />
+        <figcaption>Marcador, indicadores y reparto de votos válidos al corte.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Marcador:</b> porcentaje de votos válidos, diferencia y reparto.</li>
+          <li><b>Indicadores:</b> actas contabilizadas, participación, válidos, blancos, observadas y JEE.</li>
+          <li><b>Resultado por provincia:</b> se despliega por distrito.</li>
+          <li><b>Distritos más reñidos:</b> donde un acta cambia el ganador.</li>
+          <li><b>En vivo</b> refresca solo; «Modo pantalla» lo deja para el televisor.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      Mostrar el corte de hora y el avance de actas: son los dos datos que
+      responden «¿qué tan confiable es este número?». Aclarar que el marcador
+      sólo usa votos válidos y que la participación muestra «—» cuando las actas
+      no declaran electores hábiles, para no inventar un porcentaje.
+    </aside>
+  </section>
+
+  <!-- 6 · Actas -->
+  <section class="slide">
+    <p class="kicker">Actas</p>
+    <h2>Una bandeja por cargar y una por revisar</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/03-actas-por-cargar.png" alt="Bandeja de actas por cargar" />
+        <figcaption>Filtro «Por cargar»: las mesas del padrón sin acta, con el total en el menú.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Carga directa</b> por número de mesa, sin buscarla en la lista.</li>
+          <li><b>Bandejas</b> por estado: todas, por cargar, contabilizadas, observadas, JEE, anuladas, digitadas.</li>
+          <li><b>Filtros</b> de provincia, distrito y texto (mesa o IE); <b>CSV</b> de lo filtrado.</li>
+          <li><b>Ver</b> abre el detalle con auditoría y foto; <b>Rectificar</b> exige motivo y rol global.</li>
+        </ul>
+        <div class="nota roja">
+          Una mesa <b>contabilizada no se toca desde el Excel</b>: la rectificación es
+          manual y queda auditada.
+        </div>
+      </div>
+    </div>
+    <aside class="notas">
+      Recomendar trabajar siempre desde «Por cargar»: es la lista que avanza el
+      cómputo y la que muestra cuántas mesas faltan. El número rojo del menú es
+      el mismo pendiente: sirve para saber si el equipo va al día. Recordar que
+      rectificar no borra: guarda el valor anterior en la auditoría.
+    </aside>
+  </section>
+
+  <!-- 7 · Formulario -->
+  <section class="slide">
+    <p class="kicker">Formulario del acta</p>
+    <h2>Como el papel, en orden de cédula</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/04-formulario-acta.png" alt="Formulario del acta" />
+        <figcaption>Electores hábiles opcional, dos casillas, blancos, nulos, impugnados y votantes.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Sólo se escriben los recuadros con borde</b>; lo demás lo calcula el sistema.</li>
+          <li><b>Electores hábiles:</b> en blanco salvo que el acta impresa lo traiga. El padrón no publica el dato por mesa.</li>
+          <li><b>Foto opcional:</b> sin foto el acta se contabiliza igual (S5 es advertencia).</li>
+          <li><b>Cuadre en vivo:</b> si no cierra, queda <b>Observada</b> y no suma.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      Este es el momento de mostrar el cuadre en rojo/verde y explicar la
+      diferencia entre guardar y contabilizar. Repetir que la casilla oscura de
+      electores hábiles se deja vacía: no se conoce el dato por mesa y usarla
+      como tope inventaría un error que el papel no dice.
+    </aside>
+  </section>
+
+  <!-- 8 · Reglas -->
+  <section class="slide">
+    <p class="kicker">Validación</p>
+    <h2>Diez reglas deciden si el acta suma</h2>
+    <div class="contenido">
+      <div class="col col-txt" style="flex: 1.3;">
+        <table>
+          <thead><tr><th>Código</th><th>Regla</th><th>Severidad</th></tr></thead>
+          <tbody>
+            <tr><td>S0</td><td>El acta no está toda en ceros</td><td><span class="chip bad">Bloqueante</span></td></tr>
+            <tr><td>S1</td><td>Casillas + blancos + nulos + impugnados = votantes</td><td><span class="chip warn">Advertencia</span></td></tr>
+            <tr><td>S2</td><td>Votantes ≤ electores hábiles del acta</td><td><span class="chip bad">Bloqueante</span></td></tr>
+            <tr><td>S3</td><td>Ninguna casilla negativa</td><td><span class="chip bad">Bloqueante</span></td></tr>
+            <tr><td>S4</td><td>Una sola acta contabilizada por mesa</td><td><span class="chip bad">Bloqueante</span></td></tr>
+            <tr><td>S5</td><td>Foto ausente (opcional)</td><td><span class="chip warn">Advertencia</span></td></tr>
+            <tr><td>S6</td><td>Una fórmula con más del 90 %</td><td><span class="chip warn">Advertencia</span></td></tr>
+            <tr><td>S7</td><td>Empate exacto en la mesa</td><td><span class="chip warn">Advertencia</span></td></tr>
+            <tr><td>S8</td><td>Participación menor al 25 % del acta</td><td><span class="chip bad">Bloquea al contabilizar</span></td></tr>
+            <tr><td>S9</td><td>Acta sin votos válidos</td><td><span class="chip neutro">Info</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col col-txt">
+        <div class="nota">
+          Las <b>bloqueantes</b> impiden contabilizar; las <b>advertencias</b> dejan el
+          acta <b>Observada</b> hasta resolverse. Todo queda en la auditoría.
+        </div>
+        <div class="nota">
+          S2 y S8 sólo se aplican si el acta <b>declara</b> electores hábiles; S8 ya
+          bloquea al contabilizar.
+        </div>
+      </div>
+    </div>
+    <aside class="notas">
+      No leer las diez reglas una por una: agrupar en «bloqueantes» y
+      «advertencias». El mensaje práctico es que el sistema nunca descarta un
+      acta por un descuadre, la guarda observada para que una persona decida.
+    </aside>
+  </section>
+
+  <!-- 9 · Excel -->
+  <section class="slide">
+    <p class="kicker">Plan B · Excel</p>
+    <h2>Plantilla por distrito, carga sin fronteras</h2>
+    <div class="contenido bloque">
+      <div class="pasos">
+        <div class="paso">
+          <b>01</b>
+          <h3>Filtrar el territorio</h3>
+          <p>Elegir provincia o distrito en Actas. La plantilla sale ordenada por provincia → distrito → local → mesa, con filtro y columnas fijas.</p>
+        </div>
+        <div class="paso">
+          <b>02</b>
+          <h3>Descargar y llenar</h3>
+          <p>Una fila por mesa. Sólo se llenan las mesas contadas; electores hábiles y foto son opcionales. La hoja LEEME explica cada columna.</p>
+        </div>
+        <div class="paso">
+          <b>03</b>
+          <h3>Cargar varios a la vez</h3>
+          <p>Se eligen todos los Excel juntos. Cada fila pasa por el mismo validador que la digitación y el resumen se abre por distrito.</p>
+        </div>
+      </div>
+      <div class="destacado">
+        El archivo <b>no depende del filtro de pantalla</b>: un Excel de Cayma se
+        carga aunque la pantalla esté en Paucarpata, porque cada fila se resuelve
+        por su número de mesa. Una mesa ya contabilizada no se modifica desde el Excel.
+      </div>
+    </div>
+    <aside class="notas">
+      Contar el flujo real de la jornada: se reparten plantillas por distrito a
+      los coordinadores, vuelven llenas y el equipo de sala las carga todas
+      juntas. La clave es que el archivo no arrastra el distrito del filtro: se
+      puede cargar cualquier archivo sin cambiar de pantalla.
+    </aside>
+  </section>
+
+  <!-- 10 · Resumen de carga -->
+  <section class="slide">
+    <p class="kicker">Carga masiva</p>
+    <h2>El resumen dice qué entró y qué falta</h2>
+    <div class="contenido">
+      <div class="col col-txt" style="flex: 1.15;">
+        <table>
+          <thead><tr><th>Distrito</th><th class="num">Registradas</th><th class="num">Contab.</th><th class="num">Sin contar</th><th class="num">Errores</th></tr></thead>
+          <tbody>
+            <tr><td>Cayma <span style="color:var(--gris);font-weight:400;">040103 · 1 archivo</span></td><td class="num">38</td><td class="num">37</td><td class="num">14</td><td class="num">1</td></tr>
+            <tr><td>Paucarpata <span style="color:var(--gris);font-weight:400;">040112 · 2 archivos</span></td><td class="num">61</td><td class="num">58</td><td class="num">22</td><td class="num">0</td></tr>
+            <tr><td>Yanahuara <span style="color:var(--gris);font-weight:400;">040126 · 1 archivo</span></td><td class="num">18</td><td class="num">18</td><td class="num">4</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11px;color:var(--gris);margin:8px 2px 0;">Ejemplo con la forma real del resumen; las cifras no son del proceso.</p>
+      </div>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Registradas</b> frente a <b>contabilizadas</b>: lo guardado y lo que ya suma.</li>
+          <li><b>Sin contar</b>: filas del padrón que quedaron vacías en ese distrito.</li>
+          <li><b>Errores</b> con fila, mesa, distrito y archivo.</li>
+          <li>Un archivo ilegible <b>no detiene la tanda</b>: se informa y sigue.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      Explicar que «sin contar» es información, no un error: son las mesas que
+      todavía no llegaron, y es la lista con la que se reclama a cada distrito.
+      Los errores siempre indican el archivo, porque en una tanda de trece Excel
+      hay que saber cuál corregir.
+    </aside>
+  </section>
+
+  <!-- 11 · Cobertura -->
+  <section class="slide">
+    <p class="kicker">Cobertura</p>
+    <h2>Qué local tiene acta y a cuál le falta</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/05-cobertura.png" alt="Cobertura de locales" />
+        <figcaption>491 locales, 4.194 mesas; filtros por provincia y vistas por avance.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li>Cuatro indicadores: locales, completos, en cero y mesas pendientes.</li>
+          <li>Vistas <b>Con pendientes / En cero / Completos / Todos</b>.</li>
+          <li>Una fila por local con distrito, mesas, contabilizadas y avance.</li>
+          <li>Es la pantalla para <b>priorizar llamadas</b> en la última hora.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      Usar esta pantalla al cierre de cada local: los colegios «en cero» son los
+      que no reportaron nada. El orden por mesas pendientes pone arriba lo que
+      más pesa en el avance regional.
+    </aside>
+  </section>
+
+  <!-- 12 · Personeros -->
+  <section class="slide">
+    <p class="kicker">Personeros</p>
+    <h2>Cobertura del equipo y acreditación</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/06-personeros.png" alt="Personeros" />
+        <figcaption>Cobertura, equipo y colegios: dónde falta gente y quién está acreditado.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Cobertura:</b> mesas cubiertas, por provincia y por distrito.</li>
+          <li><b>Equipo:</b> fichas con foto del DNI, distrito, mesas y coordinador del colegio.</li>
+          <li><b>Colegios:</b> locales con y sin coordinador.</li>
+          <li>PDF de cobertura por distrito y por provincia para el acta final.</li>
+        </ul>
+        <div class="nota">
+          Un personero es un <b>registro</b>, no una cuenta: no se le crea correo ni clave.
+        </div>
+      </div>
+    </div>
+    <aside class="notas">
+      Aclarar que las capturas están difuminadas en DNI y teléfonos. La
+      acreditación es administrativa: identidad, distrito, local y mesas. El
+      coordinador del colegio se hereda a todas las mesas de esa IE.
+    </aside>
+  </section>
+
+  <!-- 13 · Mapa -->
+  <section class="slide">
+    <p class="kicker">Mapa</p>
+    <h2>Quién gana cada distrito al corte</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/07-mapa.png" alt="Mapa de ganadores" />
+        <figcaption>Arequipa por distrito, con ganador y ventaja al corte.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li>Color por fórmula ganadora y porcentaje de la ventaja.</li>
+          <li>Distingue los distritos <b>sin votos</b> de los que ya tienen actas.</li>
+          <li>Se llega desde el menú o desde «Ver mapa» en la sala.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      El mapa sirve para leer la elección de un vistazo, pero no reemplaza al
+      marcador: los distritos con pocas actas se ven grandes y no pesan igual.
+      Cruzarlo siempre con la cobertura.
+    </aside>
+  </section>
+
+  <!-- 14 · Normas -->
+  <section class="slide">
+    <p class="kicker">Normas ONPE</p>
+    <h2>La norma y la checklist, dentro del sistema</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/08-normas.png" alt="Normas ONPE" />
+        <figcaption>Base legal del balotaje, reglas del acta y checklist de la jornada.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li><b>Base legal:</b> Ley 26859, Ley 27683, Ley 29490 y el reglamento.</li>
+          <li><b>Reglas S0–S9</b> con severidad y efecto.</li>
+          <li><b>Checklist:</b> instalación, sufragio, escrutinio y entrega.</li>
+          <li>Resuelve dudas el mismo día, sin salir del sistema.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notas">
+      Es la pantalla que se muestra cuando alguien pregunta por qué un acta quedó
+      observada: cada regla tiene su explicación y su efecto. También sirve para
+      capacitar al equipo de campo.
+    </aside>
+  </section>
+
+  <!-- 15 · Usuarios -->
+  <section class="slide">
+    <p class="kicker">Usuarios y accesos</p>
+    <h2>Altas, claves y alcance territorial</h2>
+    <div class="contenido">
+      <figure class="col col-img">
+        <img src="img/09-usuarios.png" alt="Usuarios" />
+        <figcaption>Cuentas con rol, alcance y estado; datos personales difuminados.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li>Visible para <b>Super Admin, Coord. Provincial y Coord. Distrital</b>.</li>
+          <li>Alta con DNI, rol y alcance; el DNI completa nombres y avisa si ya hay cuenta.</li>
+          <li>Editar alcance, activar/desactivar y <b>restablecer clave</b>.</li>
+          <li>Credenciales por WhatsApp y <b>Excel de contingencia</b> con las claves respaldadas.</li>
+        </ul>
+        <div class="nota">
+          Un coordinador sólo crea cuentas <b>de su jurisdicción</b> y de rol igual o
+          inferior; el servidor lo valida.
+        </div>
+      </div>
+    </div>
+    <aside class="notas">
+      Insistir en el orden correcto: primero el alcance, después la clave. Una
+      cuenta sin alcance entra y no ve nada, y eso se confunde con un error del
+      sistema. El Excel de contingencia se guarda fuera del alcance de los
+      coordinadores de local.
+    </aside>
+  </section>
+
+  <!-- 16 · Acta móvil -->
+  <section class="slide">
+    <p class="kicker">Acta móvil</p>
+    <h2>El acta se digita en el local</h2>
+    <div class="contenido">
+      <figure class="col col-img movil">
+        <img src="img/10-acta-movil.png" alt="Acta móvil en el teléfono" />
+        <figcaption>La misma sesión y las mismas reglas, en pantalla de teléfono.</figcaption>
+      </figure>
+      <div class="col col-txt">
+        <ul class="lista">
+          <li>Se abre desde el menú, en <code>/actas-sv.html</code>.</li>
+          <li>Buscar la mesa y verificar local, distrito y estado.</li>
+          <li>Digitar casillas, blancos, nulos, impugnados y votantes.</li>
+          <li>Foto opcional y cuadre en vivo antes de guardar.</li>
+        </ul>
+        <div class="nota">
+          Es la vía recomendada para personeros y coordinadores de local: evita
+          cargar el acta dos veces.
+        </div>
+      </div>
+    </div>
+    <aside class="notas">
+      Probar el flujo en un teléfono real antes de la jornada: la búsqueda de
+      mesa, el teclado numérico y la foto. Si el local no tiene señal, el plan B
+      es el Excel de la plantilla.
+    </aside>
+  </section>
+
+  <!-- 17 · Cierre -->
+  <section class="slide">
+    <p class="kicker">Cierre</p>
+    <h2>La jornada en seis pasos</h2>
+    <div class="contenido bloque">
+      <div class="pasos">
+        <div class="paso"><b>01</b><h3>Verificar accesos</h3><p>Cada cuenta entra y ve su territorio antes de las 07:00.</p></div>
+        <div class="paso"><b>02</b><h3>Repartir plantillas</h3><p>Un Excel por distrito como respaldo, además del acta móvil.</p></div>
+        <div class="paso"><b>03</b><h3>Digitar y contabilizar</h3><p>Acta móvil o escritorio; sólo suma lo que cuadra.</p></div>
+      </div>
+      <div class="pasos" style="margin-top:14px;">
+        <div class="paso"><b>04</b><h3>Revisar cobertura</h3><p>Qué locales están en cero y cuántas mesas faltan.</p></div>
+        <div class="paso"><b>05</b><h3>Consolidar Excel</h3><p>Varios archivos a la vez y resumen por distrito.</p></div>
+        <div class="paso"><b>06</b><h3>Exportar el cierre</h3><p>CSV de actas y PDF de cobertura para el acta final.</p></div>
+      </div>
+      <div class="destacado" style="margin-top:20px;">
+        Manual completo en <b>docs/manual/MANUAL_DE_USO.md</b> · recorrido en video
+        de 30 s en <b>docs/manual/video/recorrido.mp4</b>.
+      </div>
+    </div>
+    <aside class="notas">
+      Cerrar con la checklist y el enlace al manual. Si queda tiempo, reproducir
+      el video completo y después abrir la aplicación para responder preguntas
+      sobre una pantalla concreta.
+    </aside>
+  </section>
+
+</div></div>
+
+<div id="barra"></div>
+<div id="contador">1 / 17</div>
+<div id="pista"><kbd>←</kbd> <kbd>→</kbd> avanzar · <kbd>N</kbd> notas · <kbd>F</kbd> pantalla completa</div>
+<div id="notas"><div class="rotulo">Notas del expositor</div><div id="notas-texto"></div></div>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const pila = document.getElementById("pila");
+  const contador = document.getElementById("contador");
+  const barra = document.getElementById("barra");
+  const cajaNotas = document.getElementById("notas");
+  const textoNotas = document.getElementById("notas-texto");
+  let i = 0;
+
+  const escala = () => {
+    const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    pila.style.transform = "scale(" + k + ")";
+  };
+  window.addEventListener("resize", escala);
+  escala();
+
+  const pinta = () => {
+    slides.forEach((s, n) => s.classList.toggle("activa", n === i));
+    contador.textContent = (i + 1) + " / " + slides.length;
+    barra.style.width = ((i + 1) / slides.length) * 100 + "%";
+    const nota = slides[i].querySelector(".notas");
+    textoNotas.innerHTML = nota ? nota.innerHTML : "<p>Sin notas para esta diapositiva.</p>";
+    if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1));
+  };
+  const ir = (n) => { i = Math.max(0, Math.min(slides.length - 1, n)); pinta(); };
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+    else if (e.key === "Home") ir(0);
+    else if (e.key === "End") ir(slides.length - 1);
+    else if (e.key.toLowerCase() === "n") {
+      cajaNotas.classList.toggle("visible");
+      document.body.classList.toggle("con-notas");
+    } else if (e.key.toLowerCase() === "f") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    // Los enlaces y el panel de notas no cambian de diapositiva.
+    if (e.target.closest("a") || e.target.closest("#notas")) return;
+    ir(i + (e.clientX > window.innerWidth / 2 ? 1 : -1));
+  });
+
+  // Enlaces directos: #7 abre la séptima diapositiva (también al editarla).
+  window.addEventListener("hashchange", () => {
+    const n = parseInt((location.hash || "#1").slice(1), 10);
+    if (Number.isFinite(n) && n - 1 !== i) ir(n - 1);
+  });
+
+  const inicial = parseInt((location.hash || "#1").slice(1), 10);
+  ir(Number.isFinite(inicial) ? inicial - 1 : 0);
+</script>
+</body>
+</html>

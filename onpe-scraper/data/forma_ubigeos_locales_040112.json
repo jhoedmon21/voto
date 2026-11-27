@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "codigoLocalVotacion": 640,
+      "nombreLocalVotacion": "IE 40192"
+    },
+    {
+      "codigoLocalVotacion": 51719,
+      "nombreLocalVotacion": "IEI QUEQUEÑA"
+    },
+    {
+      "codigoLocalVotacion": 54668,
+      "nombreLocalVotacion": "LOCAL SOCIAL DE ASOC TRADICION Y FUTURO DE QUEQUEÑA"
+    },
+    {
+      "codigoLocalVotacion": 52375,
+      "nombreLocalVotacion": "PRONOEI JESUCITO REDENTOR"
+    }
+  ],
+  "message": "",
+  "success": true
+}

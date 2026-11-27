@@ -1,0 +1,16 @@
+{
+  "generado_at": "2026-10-12T03:21:03.389660+00:00",
+  "nota": "RENIEC(ONPE) -> INEI(local). Aprendido de las coincidencias confirmadas en buscar/mesa; se completa con cargar_resumen_arequipa.py --prioridad 0.",
+  "inei_a_reniec": {
+    "040101": "40101",
+    "040104": "40103",
+    "040112": "40109",
+    "040103": "40102",
+    "040701": "40701",
+    "040702": "40702",
+    "040703": "40703",
+    "040704": "40704",
+    "040705": "40705",
+    "040706": "40706"
+  }
+}

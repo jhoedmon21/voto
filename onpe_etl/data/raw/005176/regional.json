@@ -1,0 +1,137 @@
+{
+ "archivos": [
+  "C62014-126331c72611bc86fff7953afb8121878d88deff41702c36cef0b219f3b068fd.pdf",
+  "C62014-29ad8d42cbc16e6c1a702fbb519d1e24042608e6a86556036762ea886dac3382.pdf"
+ ],
+ "blancos": 6,
+ "electoresHabiles": 300,
+ "estado": "CONTABILIZADA",
+ "id": 517604010101,
+ "idEleccion": 1,
+ "impugnados": 0,
+ "localVotacion": "IE JUANA CERVANTES DE BOLOGNESI",
+ "nivel": "regional",
+ "nulos": 22,
+ "numeroCopia": "06",
+ "numero_mesa": "005176",
+ "participacion": 76.333,
+ "totalVotantes": 229,
+ "ubigeo": "040101",
+ "votos": [
+  {
+   "columna": 23,
+   "organizacion": "FUERZA AREQUIPEÑA",
+   "votos": 79
+  },
+  {
+   "columna": 7,
+   "organizacion": "RENOVACIÓN POPULAR PERÚ",
+   "votos": 26
+  },
+  {
+   "columna": 21,
+   "organizacion": "MOVIMIENTO REGIONAL AREQUIPA AVANCEMOS",
+   "votos": 21
+  },
+  {
+   "columna": 20,
+   "organizacion": "YO AREQUIPA",
+   "votos": 14
+  },
+  {
+   "columna": 1,
+   "organizacion": "ALIANZA PARA EL PROGRESO",
+   "votos": 10
+  },
+  {
+   "columna": 11,
+   "organizacion": "AHORA NACIÓN - AN",
+   "votos": 9
+  },
+  {
+   "columna": 16,
+   "organizacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "votos": 9
+  },
+  {
+   "columna": 22,
+   "organizacion": "AREQUIPA, TRADICIÓN Y FUTURO",
+   "votos": 9
+  },
+  {
+   "columna": 17,
+   "organizacion": "PARTIDO APRISTA PERUANO",
+   "votos": 7
+  },
+  {
+   "columna": 4,
+   "organizacion": "ACCIÓN POPULAR",
+   "votos": 6
+  },
+  {
+   "columna": 19,
+   "organizacion": "ALIANZA ELECTORAL VENCEREMOS",
+   "votos": 6
+  },
+  {
+   "columna": 6,
+   "organizacion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "votos": 2
+  },
+  {
+   "columna": 2,
+   "organizacion": "SALVEMOS AL PERÚ",
+   "votos": 1
+  },
+  {
+   "columna": 5,
+   "organizacion": "PARTIDO CÍVICO OBRAS",
+   "votos": 1
+  },
+  {
+   "columna": 9,
+   "organizacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "votos": 1
+  },
+  {
+   "columna": 3,
+   "organizacion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "votos": 0
+  },
+  {
+   "columna": 8,
+   "organizacion": "PARTIDO POPULAR CRISTIANO - PPC",
+   "votos": 0
+  },
+  {
+   "columna": 10,
+   "organizacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "votos": 0
+  },
+  {
+   "columna": 12,
+   "organizacion": "PRIMERO LA GENTE - COMUNIDAD, ECOLOGÍA, LIBERTAD Y PROGRESO",
+   "votos": 0
+  },
+  {
+   "columna": 13,
+   "organizacion": "PROGRESEMOS",
+   "votos": 0
+  },
+  {
+   "columna": 14,
+   "organizacion": "PARTIDO DEL BUEN GOBIERNO",
+   "votos": 0
+  },
+  {
+   "columna": 15,
+   "organizacion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "votos": 0
+  },
+  {
+   "columna": 18,
+   "organizacion": "PODEMOS PERÚ",
+   "votos": 0
+  }
+ ]
+}

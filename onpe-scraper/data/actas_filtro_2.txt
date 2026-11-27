@@ -1,0 +1,35 @@
+Personaliza la Presentación de Resultados de acuerdo a tu ubicación geográfica
+
+Alcance regional
+REGIÓN
+Alcance provincial
+PROVINCIA
+Alcance distrital
+DISTRITO
+FILTRAR
+REGIÓN
+AMAZONAS
+ÁNCASH
+APURÍMAC
+AREQUIPA
+AYACUCHO
+CAJAMARCA
+CALLAO
+CUSCO
+HUANCAVELICA
+HUÁNUCO
+ICA
+JUNÍN
+LA LIBERTAD
+LAMBAYEQUE
+LIMA
+LORETO
+MADRE DE DIOS
+MOQUEGUA
+PASCO
+PIURA
+PUNO
+SAN MARTÍN
+TACNA
+TUMBES
+UCAYALI

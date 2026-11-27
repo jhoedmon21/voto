@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActaRecord, RankingEntry } from "../../types";
 import { api } from "../../api";
 import { Boton, Card, Alerta } from "../ui";
+import OnpeValidacionModal from "../OnpeValidacionModal";
 
 interface ActaValidationViewProps {
   acta: ActaRecord | null;
@@ -13,6 +14,7 @@ export default function ActaValidationView({ acta, onClose, onValidated }: ActaV
   if (!acta) return null;
 
   const [step, setStep] = useState<"verify" | "confirm">("verify");
+  const [onpeOpen, setOnpeOpen] = useState(false);
   const [checkedFields, setCheckedFields] = useState<Record<string, boolean>>({});
   const [validatorName, setValidatorName] = useState("");
   const [validatorDni, setValidatorDni] = useState("");
@@ -166,6 +168,11 @@ export default function ActaValidationView({ acta, onClose, onValidated }: ActaV
             <span className="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold">
               Paso {step === "verify" ? "1/2" : "2/2"}: {step === "verify" ? "Verificar Campos" : "Confirmar Validación"}
             </span>
+            <Boton variante="borde" clase="px-3 py-1.5 text-[11px] min-h-0"
+              onClick={() => setOnpeOpen(true)}
+              titulo="Comparar esta acta con los resultados oficiales publicados por la ONPE">
+              Validar acta ONPE
+            </Boton>
           </div>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700 p-2">✕</button>
         </div>
@@ -364,6 +371,9 @@ export default function ActaValidationView({ acta, onClose, onValidated }: ActaV
           </div>
         </div>
       </div>
+      {onpeOpen && (
+        <OnpeValidacionModal numeroMesa={acta.numero_mesa} onClose={() => setOnpeOpen(false)} />
+      )}
     </div>
   );
 }

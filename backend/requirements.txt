@@ -21,3 +21,5 @@ pytesseract==0.3.13
 # Credenciales de personeros (fotocheck PDF + QR firmado)
 reportlab>=4.0
 qrcode>=7.4
+# Excel de credenciales (respaldo / restauración de accesos)
+openpyxl>=3.1

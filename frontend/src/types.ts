@@ -215,6 +215,128 @@ export interface QrVerificacion {
   local: string | null;
   distrito: string | null;
 }
+/* ------------------------------------------------------------------
+ * Zona ONPE — comparación contra resultados oficiales (GET/POST /api/onpe)
+ * ------------------------------------------------------------------ */
+export type NivelOnpe = "regional" | "provincial" | "distrital" | "consejero";
+
+export type ResultadoOnpe =
+  | "COINCIDE"
+  | "DIFIERE"
+  | "ONPE_NO_DISPONIBLE"
+  | "ONPE_OBSERVADA"
+  | "LOCAL_INCOMPLETA";
+
+export interface OnpeVotoComparado {
+  organizacion: string;
+  candidato_id: number | null;
+  local: number | null;
+  onpe: number | null;
+  diferencia: number | null;
+}
+
+export interface OnpePieComparado {
+  concepto: string;
+  local: number | null;
+  onpe: number | null;
+  diferencia: number | null;
+}
+
+export interface OnpeComparacion {
+  numero_mesa: string;
+  nivel: NivelOnpe;
+  resultado: ResultadoOnpe;
+  votos: OnpeVotoComparado[];
+  pie: OnpePieComparado[];
+  imagen_onpe: string | null;
+  onpe_validacion_id: number | null;
+}
+
+export interface OnpeNivelEstado {
+  nivel: string;
+  actas_onpe: number;
+  con_mesa_local: number;
+  con_validacion: number;
+  coinciden: number;
+  difieren: number;
+  pct_coincidencia: number;
+}
+
+export interface OnpeEstado {
+  por_nivel: OnpeNivelEstado[];
+  mesas_con_diferencias: number;
+  mesas_sin_cruce: number;
+  generado_at: string;
+}
+
+/* ------------------------------------------------------------------
+ * Sección "Actas ONPE" — espejo oficial por mesa (GET /api/onpe/actas...)
+ * ------------------------------------------------------------------ */
+export interface OnpeActaItem {
+  numero_mesa: string;
+  nivel: string;
+  estado_onpe: string;
+  ubigeo: string | null;
+  distrito: string | null;
+  provincia: string | null;
+  local: string | null;
+  en_padron: boolean;
+  electores_habiles: number | null;
+  total_votantes: number | null;
+  blancos: number | null;
+  nulos: number | null;
+  impugnados: number | null;
+  tiene_imagen: boolean;
+  validacion: ResultadoOnpe | null;
+  validado_at: string | null;
+  validado_por: string | null;
+}
+
+export interface OnpeActaLista {
+  total: number;
+  pagina: number;
+  page_size: number;
+  items: OnpeActaItem[];
+}
+
+export interface OnpeVotoDetalle {
+  organizacion: string;
+  candidato_id: number | null;
+  candidato_nombre: string | null;
+  votos: number;
+}
+
+export interface OnpeValidacionReciente {
+  id: number;
+  resultado: ResultadoOnpe;
+  usuario_email: string | null;
+  created_at: string | null;
+}
+
+export interface OnpeActaDetalle {
+  numero_mesa: string;
+  nivel: NivelOnpe;
+  estado_onpe: string;
+  ubigeo: string | null;
+  distrito: string | null;
+  provincia: string | null;
+  local: string | null;
+  en_padron: boolean;
+  electores_habiles: number | null;
+  total_votantes: number | null;
+  votos_validos: number | null;
+  blancos: number | null;
+  nulos: number | null;
+  impugnados: number | null;
+  participacion: number | null;
+  imagen_url: string | null;
+  fuente: string | null;
+  descargado_at: string | null;
+  hash_origen: string | null;
+  votos: OnpeVotoDetalle[];
+  validaciones: OnpeValidacionReciente[];
+}
+
 /* Consulta ONPE — ficha de elector por DNI o mesa. */
 export interface ElectorAsignacion {
   rol: string;

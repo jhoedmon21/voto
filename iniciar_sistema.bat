@@ -23,9 +23,18 @@ echo    Acceso desde otras PCs:  %URL%
 echo  ==========================================================
 echo.
 
-rem --- Si el sistema ya esta corriendo, solo abre el navegador
-curl -s -o nul --max-time 3 http://localhost:3000/ >nul 2>&1
+rem --- Si el sistema ya esta corriendo, solo abre el navegador.
+rem     Se comprueba /api/health (el frontend lo proxya al backend): responde
+rem     200 solo si AMBOS son de este proyecto. Mirar solo "/" daba un falso
+rem     positivo cuando otra aplicacion ocupaba el 3000, y el navegador abria
+rem     la app equivocada.
+curl -s -f -o nul --max-time 3 http://localhost:3000/api/health >nul 2>&1
 if not errorlevel 1 goto ya_corriendo
+
+rem --- Puerto 3000 ocupado por otra aplicacion: Vite se iria al 3001 y el
+rem     usuario acabaria en la app equivocada. Mejor avisar y no arrancar.
+curl -s -o nul --max-time 2 http://localhost:3000/ >nul 2>&1
+if not errorlevel 1 goto puerto_ocupado
 
 echo  [1/2] Iniciando backend (API, puerto 8000)...
 rem  Un solo worker uvicorn: cada worker duplica la memoria base (~120 MB);
@@ -39,7 +48,7 @@ echo  Esperando a que el sistema levante...
 set /a INTENTOS=0
 :esperar
 ping -n 3 127.0.0.1 >nul
-curl -s -o nul --max-time 2 http://localhost:3000/ >nul 2>&1
+curl -s -f -o nul --max-time 2 http://localhost:3000/api/health >nul 2>&1
 if not errorlevel 1 goto listo
 set /a INTENTOS+=1
 if %INTENTOS% GEQ 30 goto error_arranque
@@ -65,6 +74,15 @@ exit /b 0
 echo  El sistema ya esta corriendo. Abriendo navegador...
 start "" %URL%
 exit /b 0
+
+:puerto_ocupado
+echo.
+echo  ERROR: el puerto 3000 lo ocupa otra aplicacion (no es este sistema).
+echo  Si se arrancara igual, Vite usaria el 3001 y el navegador abriria la
+echo  app equivocada. Cierra esa aplicacion y vuelve a ejecutar este archivo.
+echo.
+pause
+exit /b 1
 
 :error_arranque
 echo.

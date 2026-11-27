@@ -1,0 +1,62 @@
+{
+  "data": {
+    "paginaActual": 1,
+    "totalRegistros": 40,
+    "totalPaginas": 20,
+    "content": [
+      {
+        "id": 692504011203,
+        "idMesa": 6925,
+        "codigoMesa": "006925",
+        "numeroCopia": "51",
+        "idUbigeoEleccion": null,
+        "idEleccion": 3,
+        "idAmbitoGeografico": 1,
+        "idUbigeo": 40112,
+        "centroPoblado": null,
+        "nombreLocalVotacion": null,
+        "codigoLocalVotacion": null,
+        "totalElectoresHabiles": null,
+        "totalVotosEmitidos": null,
+        "totalVotosValidos": null,
+        "totalAsistentes": null,
+        "porcentajeParticipacionCiudadana": null,
+        "estadoActa": "D",
+        "estadoComputo": "N",
+        "codigoEstadoActa": "C",
+        "descripcionEstadoActa": "Contabilizada",
+        "detalle": null,
+        "lineaTiempo": null
+      },
+      {
+        "id": 692504011204,
+        "idMesa": 6925,
+        "codigoMesa": "006925",
+        "numeroCopia": "51",
+        "idUbigeoEleccion": null,
+        "idEleccion": 4,
+        "idAmbitoGeografico": 1,
+        "idUbigeo": 40112,
+        "centroPoblado": null,
+        "nombreLocalVotacion": null,
+        "codigoLocalVotacion": null,
+        "totalElectoresHabiles": null,
+        "totalVotosEmitidos": null,
+        "totalVotosValidos": null,
+        "totalAsistentes": null,
+        "porcentajeParticipacionCiudadana": null,
+        "estadoActa": "D",
+        "estadoComputo": "N",
+        "codigoEstadoActa": "C",
+        "descripcionEstadoActa": "Contabilizada",
+        "detalle": null,
+        "lineaTiempo": null
+      }
+    ],
+    "contabilizada": 39,
+    "observada": 1,
+    "pendiente": 0
+  },
+  "message": "",
+  "success": true
+}

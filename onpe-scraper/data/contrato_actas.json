@@ -1,0 +1,59 @@
+{
+  "generado_en": "2026-10-10T04:41:58.309013+00:00",
+  "rutas_detectadas": [
+    "/presentacion-backend/"
+  ],
+  "contexto_bundle": [
+    "enerales_o_bicameralidad:`elecciones-regionales-municipales`,other_electoral_process:`other_electoral_process`};var MG={\"elecciones-regionales-municipales\":SS.elecciones_generales_o_bicameralidad,other_electoral_process:``};var at={production:!0,apiUrlLocal:`/presentacion-backend/`,procesoConfig:TG};function Qe(n){return Ae({success:!1})}function ql(n){let t=new Ol;return n&&Object.entries(n).forEach(([i,a])=>{(a||typeof a<`u`&&a!==null&&a!==``&&a!==0)&&(t=t.set(i,a))}),t}var Gi=class n{constructor(){this.httpClien"
+  ],
+  "peticiones": [
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/proceso-electoral-activo",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":{\"id\":4,\"nombre\":\"ELECCIONES REGIONALES Y MUNICIPALES 2026\",\"acronimo\":\"ERM2026\",\"fechaProceso\":\"2026-10-04T05:00:00Z\",\"idEleccionPrincipal\":3,\"tipoProcesoElectoral\":\"elecciones-regionales-municipales\",\"activoFechaProceso\":true},\"message\":\"\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/4/elecciones",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":[{\"id\":1,\"nombre\":\"Resumen General\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_resumen_general\",\"orden\":1,\"idEleccion\":0,\"url\":\"/main/resumen\",\"esPrincipal\":false,\"descripcion\":\"\"},{\"id\":10,\"nombre\":\"Elecciones Regionales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-regionales\",\"orden\":10,\"idEleccion\":1,\"url\":\"/main/elecciones-regionales\",\"esPrincipal\":false,\"descripcion\":\"Elecciones Regionales\"},{\"id\":14,\"nombre\":\"Elecciones Municipales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-municipales\",\"orden\":11,\"idEleccion\":3,\"url\":\"/main/elecciones-municipales\",\"esPrincipal\":true,\"descripcion\":\"Elecciones Municipales\"},{\"id\":51,\"nombre\":\"Participación Ciudadana\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-participacion2\",\"orden\":51,\"idEleccion\":0,\"url\":\"/main/participacion-ciudadana\",\"esPrincipal\":false,\"descripcion\":\"Participación ciudadana\"},{\"id\":52,\"nombre\":\"Actas\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_menu_actas\",\"orden\":52,\"idEleccion\":0,\"url\":\"/main/actas\",\"esPrincipal\":false,\"descripcion\":\"Actas\"}],\"message\":\"Se ejecutó correctamente la operación\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/proceso-electoral-activo",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":{\"id\":4,\"nombre\":\"ELECCIONES REGIONALES Y MUNICIPALES 2026\",\"acronimo\":\"ERM2026\",\"fechaProceso\":\"2026-10-04T05:00:00Z\",\"idEleccionPrincipal\":3,\"tipoProcesoElectoral\":\"elecciones-regionales-municipales\",\"activoFechaProceso\":true},\"message\":\"\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/4/elecciones",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":[{\"id\":1,\"nombre\":\"Resumen General\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_resumen_general\",\"orden\":1,\"idEleccion\":0,\"url\":\"/main/resumen\",\"esPrincipal\":false,\"descripcion\":\"\"},{\"id\":10,\"nombre\":\"Elecciones Regionales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-regionales\",\"orden\":10,\"idEleccion\":1,\"url\":\"/main/elecciones-regionales\",\"esPrincipal\":false,\"descripcion\":\"Elecciones Regionales\"},{\"id\":14,\"nombre\":\"Elecciones Municipales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-municipales\",\"orden\":11,\"idEleccion\":3,\"url\":\"/main/elecciones-municipales\",\"esPrincipal\":true,\"descripcion\":\"Elecciones Municipales\"},{\"id\":51,\"nombre\":\"Participación Ciudadana\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-participacion2\",\"orden\":51,\"idEleccion\":0,\"url\":\"/main/participacion-ciudadana\",\"esPrincipal\":false,\"descripcion\":\"Participación ciudadana\"},{\"id\":52,\"nombre\":\"Actas\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_menu_actas\",\"orden\":52,\"idEleccion\":0,\"url\":\"/main/actas\",\"esPrincipal\":false,\"descripcion\":\"Actas\"}],\"message\":\"Se ejecutó correctamente la operación\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/proceso-electoral-activo",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":{\"id\":4,\"nombre\":\"ELECCIONES REGIONALES Y MUNICIPALES 2026\",\"acronimo\":\"ERM2026\",\"fechaProceso\":\"2026-10-04T05:00:00Z\",\"idEleccionPrincipal\":3,\"tipoProcesoElectoral\":\"elecciones-regionales-municipales\",\"activoFechaProceso\":true},\"message\":\"\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/4/elecciones",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":[{\"id\":1,\"nombre\":\"Resumen General\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_resumen_general\",\"orden\":1,\"idEleccion\":0,\"url\":\"/main/resumen\",\"esPrincipal\":false,\"descripcion\":\"\"},{\"id\":10,\"nombre\":\"Elecciones Regionales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-regionales\",\"orden\":10,\"idEleccion\":1,\"url\":\"/main/elecciones-regionales\",\"esPrincipal\":false,\"descripcion\":\"Elecciones Regionales\"},{\"id\":14,\"nombre\":\"Elecciones Municipales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-municipales\",\"orden\":11,\"idEleccion\":3,\"url\":\"/main/elecciones-municipales\",\"esPrincipal\":true,\"descripcion\":\"Elecciones Municipales\"},{\"id\":51,\"nombre\":\"Participación Ciudadana\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-participacion2\",\"orden\":51,\"idEleccion\":0,\"url\":\"/main/participacion-ciudadana\",\"esPrincipal\":false,\"descripcion\":\"Participación ciudadana\"},{\"id\":52,\"nombre\":\"Actas\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_menu_actas\",\"orden\":52,\"idEleccion\":0,\"url\":\"/main/actas\",\"esPrincipal\":false,\"descripcion\":\"Actas\"}],\"message\":\"Se ejecutó correctamente la operación\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/proceso-electoral-activo",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":{\"id\":4,\"nombre\":\"ELECCIONES REGIONALES Y MUNICIPALES 2026\",\"acronimo\":\"ERM2026\",\"fechaProceso\":\"2026-10-04T05:00:00Z\",\"idEleccionPrincipal\":3,\"tipoProcesoElectoral\":\"elecciones-regionales-municipales\",\"activoFechaProceso\":true},\"message\":\"\",\"success\":true}"
+    },
+    {
+      "url": "https://resultadoelectoral.onpe.gob.pe/presentacion-backend/proceso/4/elecciones",
+      "metodo": "GET",
+      "status": 200,
+      "resp": "{\"data\":[{\"id\":1,\"nombre\":\"Resumen General\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_resumen_general\",\"orden\":1,\"idEleccion\":0,\"url\":\"/main/resumen\",\"esPrincipal\":false,\"descripcion\":\"\"},{\"id\":10,\"nombre\":\"Elecciones Regionales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-regionales\",\"orden\":10,\"idEleccion\":1,\"url\":\"/main/elecciones-regionales\",\"esPrincipal\":false,\"descripcion\":\"Elecciones Regionales\"},{\"id\":14,\"nombre\":\"Elecciones Municipales\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-e-municipales\",\"orden\":11,\"idEleccion\":3,\"url\":\"/main/elecciones-municipales\",\"esPrincipal\":true,\"descripcion\":\"Elecciones Municipales\"},{\"id\":51,\"nombre\":\"Participación Ciudadana\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico-participacion2\",\"orden\":51,\"idEleccion\":0,\"url\":\"/main/participacion-ciudadana\",\"esPrincipal\":false,\"descripcion\":\"Participación ciudadana\"},{\"id\":52,\"nombre\":\"Actas\",\"padre\":0,\"hijos\":false,\"icono\":\"icon-ico_menu_actas\",\"orden\":52,\"idEleccion\":0,\"url\":\"/main/actas\",\"esPrincipal\":false,\"descripcion\":\"Actas\"}],\"message\":\"Se ejecutó correctamente la operación\",\"success\":true}"
+    }
+  ]
+}

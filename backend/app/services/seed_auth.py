@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.models import ROLES_SISTEMA, Usuario, UsuarioAlcance, Venue
@@ -43,12 +44,20 @@ ROL_A_PREFIJO = {
 
 
 def asegurar_usuario_demo(db: Session) -> None:
-    """Crea los usuarios demo si faltan; no toca los existentes."""
+    """Crea los usuarios demo si faltan; no toca los existentes.
+
+    Se busca por correo **o por DNI**: el personero demo es sólo un registro y
+    se queda sin correo (ver `limpiar_credenciales_personeros`), así que mirar
+    únicamente el correo lo daría por ausente y el seed intentaría insertarlo
+    otra vez, chocando con el UNIQUE del DNI al arrancar.
+    """
     creados = 0
     for email, dni, nombres, apellidos, telefono, rol, clave, alcance in USUARIOS_DEMO:
         if rol not in ROLES_SISTEMA:
             continue
-        existe = db.query(Usuario).filter(Usuario.email == email).first()
+        existe = (db.query(Usuario)
+                  .filter(or_(Usuario.email == email, Usuario.dni == dni))
+                  .first())
         if existe is not None:
             continue
         usuario = Usuario(

@@ -34,18 +34,26 @@ class Usuario(Base):
     """Usuario del sistema. Espejo de `usuarios` del esquema PostgreSQL."""
     __tablename__ = "usuarios"
     id = Column(Integer, primary_key=True, index=True)
-    email = Column(String(160), unique=True, nullable=False, index=True)
+    # Un personero es un registro del equipo, no una cuenta del sistema: nace
+    # sin correo y sin clave, y por eso las dos columnas admiten NULL. Los
+    # demás roles sí los exigen (los valida el router de auth).
+    email = Column(String(160), unique=True, nullable=True, index=True)
     dni = Column(String(8), unique=True, nullable=False)
     nombres = Column(String(80), nullable=False)
     apellidos = Column(String(80), nullable=False)
     telefono = Column(String(20))
-    password_hash = Column(String(100), nullable=False)
+    password_hash = Column(String(100), nullable=True)
     rol = Column(String(30), nullable=False, default="PERSONERO")
     activo = Column(Boolean, default=True, nullable=False)
     intentos_fallidos = Column(Integer, default=0, nullable=False)
     bloqueado_hasta = Column(DateTime(timezone=True))
     ultimo_acceso = Column(DateTime(timezone=True))
     debe_cambiar_clave = Column(Boolean, default=True, nullable=False)
+    # Ficha del personero: las dos caras del DNI quedan archivadas como
+    # evidencia del alta (la foto se sube desde el registro de personeros).
+    foto_dni_url = Column(String(300))
+    foto_dni_reverso_url = Column(String(300))
+    dni_foto_registrada_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -65,6 +73,24 @@ class UsuarioAlcance(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     usuario = relationship("Usuario", back_populates="alcance")
+
+
+class UsuarioCredencial(Base):
+    """Respaldo de la clave de una cuenta, en claro.
+
+    El hash bcrypt es irreversible: sin esta fila no hay forma de volver a
+    enviarle a un coordinador su acceso por WhatsApp ni de armar el Excel de
+    contingencia. La clave se guarda justo cuando el admin la fija (alta o
+    restablecimiento) — es la misma que se le entrega al usuario en ese
+    momento, así que aquí no se revela nada que el admin no acabe de ver.
+
+    Borrar el usuario limpia su fila a mano (en SQLite la FK no cascada).
+    """
+    __tablename__ = "usuario_credenciales"
+    usuario_id = Column(Integer, ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True)
+    password_visible = Column(Text, nullable=False)
+    actualizada_at = Column(DateTime(timezone=True), server_default=func.now(),
+                            onupdate=func.now())
 
 
 class Sesion(Base):
@@ -106,6 +132,13 @@ class Venue(Base):
     # RLS. Los locales del prototipo son de Paucarpata (040112).
     ubigeo = Column(String(6), default="040112", index=True)
     total_tables = Column(Integer, default=0)
+    # Coordinador del local: la persona que responde por ese colegio el día de
+    # la jornada. Es del local, no del personero —todos los personeros de la IE
+    # lo heredan—, y por eso vive aquí y no en `usuarios` ni en la asignación.
+    coordinador_id = Column(
+        Integer, ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True,
+        index=True)
+    coordinador = relationship("Usuario", foreign_keys=[coordinador_id])
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     tables = relationship("Table", back_populates="venue")
 
@@ -247,6 +280,167 @@ class ActaMetadata(Base):
 
 
 # ===========================================================================
+# Zona de datos del REGIONAL/MUNICIPAL (ONPE) — separada de `records` y
+# `acta_metadata`. Nunca se sobrescriben las tablas del sistema: este espejo
+# guarda lo publicado por la ONPE para comparar nuestras actas con las oficiales.
+# Esquema DDL espejo: sql/onpe_resultados_schema.sql.
+# ===========================================================================
+
+class OnpeActa(Base):
+    """Cabecera de acta ONPE por (numero_mesa, nivel). Upsert idempotente."""
+
+    __tablename__ = "onpe_actas"
+    id = Column(Integer, primary_key=True, index=True)
+    numero_mesa = Column(String(20), nullable=False, index=True)
+    ubigeo = Column(String(6), index=True)  # INEI 04xxxx (Arequipa)
+    # Nombre del local de votación tal como lo publica la ONPE
+    # (``nombreLocalVotacion``). Permite reconocer un COLEGIO NUEVO que aún no
+    # está en ``venues`` y emparejar la mesa con su local cuando el ubigeo
+    # tiene varios colegios. Nullable: el espejo antiguo no lo traía.
+    local_nombre = Column(String(200))
+    nivel = Column(String(12), nullable=False, index=True)  # regional|provincial|distrital|consejero
+    estado_onpe = Column(String(15), default="CONTABILIZADA")  # CONTABILIZADA|OBSERVADA|ANULADA|ENVIADA_A_JEE
+    electores_habiles = Column(Integer)  # real de la ONPE: solo se REPORTA (¿--actualizar-electores?)
+    total_votantes = Column(Integer)
+    blancos = Column(Integer, default=0)
+    nulos = Column(Integer, default=0)
+    impugnados = Column(Integer, default=0)
+    imagen_ref = Column(String)  # URL o ruta de referencia; NO satisface la regla R5
+    fuente = Column(String(120))
+    descargado_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    hash_origen = Column(String(40))  # SHA-1 onpe_keys.hash_origen del renglón normalizado
+    __table_args__ = (
+        UniqueConstraint("numero_mesa", "nivel", name="uq_onpe_acta_mesa_nivel"),
+    )
+    votos = relationship("OnpeVoto", back_populates="acta", cascade="all, delete-orphan")
+
+
+class OnpeVoto(Base):
+    """Votos por organización en una acta ONPE.
+
+    ``organizacion`` guarda el texto ONPE tal cual; ``candidato_id`` (nullable)
+    es la mejor resolución del cruce contra nuestras tablas de candidatos
+    (ubigeo + ``party`` normalizado, verificado con ``sort_order``): los no
+    resueltos quedan NULL y se listan en el reporte, nunca se adivinan.
+    """
+
+    __tablename__ = "onpe_votos"
+    id = Column(Integer, primary_key=True, index=True)
+    acta_id = Column(Integer, ForeignKey("onpe_actas.id", ondelete="CASCADE"), nullable=False, index=True)
+    organizacion = Column(String(200), nullable=False, index=True)
+    candidato_id = Column(Integer, index=True)  # nullable: sin cruce resuelto
+    votos = Column(Integer, default=0)
+    acta = relationship("OnpeActa", back_populates="votos")
+
+
+class OnpeValidacion(Base):
+    """Log append-only de cada validación contra la ONPE (solo INSERT).
+
+    ``acta_id`` = tables.id local (FK), ``resultado`` en
+    COINCIDE|DIFIERE|ONPE_NO_DISPONIBLE|ONPE_OBSERVADA|LOCAL_INCOMPLETA y
+    ``diff_json`` lleva el detalle de la comparación por candidato y por pie.
+    """
+
+    __tablename__ = "onpe_validaciones"
+    id = Column(Integer, primary_key=True, index=True)
+    acta_id = Column(Integer, ForeignKey("tables.id", ondelete="CASCADE"), nullable=False, index=True)
+    nivel = Column(String(12), nullable=False, index=True)
+    resultado = Column(String(20), nullable=False, index=True)
+    diff_json = Column(Text)          # detalle de diferencias por candidato y por pie
+    usuario_id = Column(Integer, ForeignKey("usuarios.id", ondelete="SET NULL"))
+    usuario_email = Column(String(160))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+# El semáforo VERDE/AMARILLO/ROJO de # ===========================================================================
+# Zona ONPE - AGREGADOS por ambito electoral (resumen-general/*)
+#
+# Es una zona DISTINTA de onpe_actas/onpe_votos (que son por mesa). Aqui no hay
+# mesa: hay ambito (NACIONAL / 04 / 0401 / 040112) y eleccion. Existe porque el
+# portal publica el ranking, los totales y los datos del mapa de toda una
+# region en UNA llamada, mientras que recorrer las 5.496 mesas exige una por
+# acta (y el WAF del portal lo impide). Nunca escribe en `records`,
+# `acta_metadata`, `onpe_actas` ni `onpe_validaciones`.
+#
+# En las tres tablas se guarda SIEMPRE el `payload` crudo que devolvio la ONPE:
+# las columnas son una proyeccion comoda, no la fuente de verdad. Si mañana la
+# ONPE anade un campo, esta en el JSON y no se pierde.
+# ===========================================================================
+
+
+class OnpeResumenTotales(Base):
+    """Totales oficiales por ambito y eleccion (resumen-general/totales)."""
+
+    __tablename__ = "onpe_resumen_totales"
+    id = Column(Integer, primary_key=True, index=True)
+    nivel = Column(String(12), nullable=False, index=True)   # regional|consejero|provincial|distrital
+    ambito_ubigeo = Column(String(6), nullable=False, index=True)  # NACIONAL|04|0401|040112
+    id_eleccion = Column(Integer, nullable=False, index=True)      # 1=gobernador 2=consejero 3=provincial 4=distrital
+    fecha_actualizacion = Column(DateTime(timezone=True), index=True)
+    total_actas = Column(Integer)                   # totalActas
+    actas_contabilizadas = Column(Integer)          # contabilizadas (conteo)
+    actas_enviadas_jee = Column(Integer)            # enviadasJee (conteo)
+    actas_pendientes_jee = Column(Integer)           # pendientesJee (conteo)
+    # La ONPE manda el AVANCE dos veces: como conteo y como porcentaje.
+    pct_actas_contabilizadas = Column(Float)        # actasContabilizadas (%)
+    pct_actas_enviadas_jee = Column(Float)          # actasEnviadasJee (%)
+    pct_actas_pendientes_jee = Column(Float)        # actasPendientesJee (%)
+    total_votos_emitidos = Column(Integer)
+    total_votos_validos = Column(Integer)
+    porcentaje_votos_emitidos = Column(Float)
+    porcentaje_votos_validos = Column(Float)
+    participacion_ciudadana = Column(Float)         # % (la ONPE lo manda con 3 decimales)
+    # Derivado: la ONPE no lo manda, sale de emitidos / participacion.
+    electorado = Column(Integer)
+    payload = Column(Text)                          # JSON crudo, nunca se descarta
+    descargado_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    __table_args__ = (
+        UniqueConstraint("nivel", "ambito_ubigeo", "id_eleccion",
+                         name="uq_onpe_resumen_totales"),
+    )
+
+
+class OnpeResumenOrganizacion(Base):
+    """Ranking agregado oficial por organizacion (resumen-general/participantes)."""
+
+    __tablename__ = "onpe_resumen_organizacion"
+    id = Column(Integer, primary_key=True, index=True)
+    nivel = Column(String(12), nullable=False, index=True)
+    ambito_ubigeo = Column(String(6), nullable=False, index=True)
+    id_eleccion = Column(Integer, nullable=False, index=True)
+    codigo_agrupacion = Column(String(20), index=True)   # cCodigo de la ONPE
+    organizacion = Column(String(200), index=True)       # texto ONPE tal cual
+    posicion = Column(Integer)                           # posicion en la cedula
+    votos = Column(Integer)
+    porcentaje_votos_validos = Column(Float)
+    porcentaje_votos_emitidos = Column(Float)
+    payload = Column(Text)
+    descargado_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    __table_args__ = (
+        UniqueConstraint("nivel", "ambito_ubigeo", "id_eleccion", "codigo_agrupacion",
+                         name="uq_onpe_resumen_org"),
+    )
+
+
+class OnpeResumenMapa(Base):
+    """Dato por distrito para el mapa coropletico (resumen-general/mapa-calor)."""
+
+    __tablename__ = "onpe_resumen_mapa"
+    id = Column(Integer, primary_key=True, index=True)
+    nivel = Column(String(12), nullable=False, index=True)
+    id_eleccion = Column(Integer, nullable=False, index=True)
+    ubigeo = Column(String(6), nullable=False, index=True)   # INEI del distrito
+    codigo_agrupacion = Column(String(20), index=True)
+    organizacion = Column(String(200), index=True)
+    votos = Column(Integer)
+    porcentaje = Column(Float)
+    ganador = Column(Boolean, default=False)               # True si fue el ganador del distrito
+    payload = Column(Text)
+    descargado_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    __table_args__ = (
+        UniqueConstraint("nivel", "id_eleccion", "ubigeo", "codigo_agrupacion",
+                         name="uq_onpe_resumen_mapa"),
+    )
+
+
 # Cobertura de personeros — espejo del módulo PostgreSQL (modulo_campo_arequipa.sql)
 # El semáforo VERDE/AMARILLO/ROJO de v_cobertura_locales se computa igual sobre
 # estas tablas cuando el prototipo corre sobre SQLite.

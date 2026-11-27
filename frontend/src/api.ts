@@ -1,6 +1,8 @@
 import type { ActaRecord, ChoroplethDistrito, CoberturaLocal, CredencialBulk, CredencialData,
-  DistritoOpt, ElectorFicha, LocalOpt, ProvinciaOpt, QrVerificacion,
-  ResumenStatus, ResumenStatusParams, Summary, VenueMapItem } from "./types";
+  DistritoOpt, ElectorFicha, LocalOpt, NivelOnpe, OnpeActaDetalle, OnpeActaLista,
+  OnpeComparacion, OnpeEstado,
+  ProvinciaOpt, QrVerificacion, ResumenStatus, ResumenStatusParams, Summary,
+  VenueMapItem } from "./types";
 
 const BASE = "/api";
 
@@ -72,6 +74,21 @@ export const ROLES_GESTIONAN_USUARIOS = [
 /** Rol transversal: alcance nacional, sin filtro ubigeo, con auditoría. */
 export const ROL_DIGITADOR_GLOBAL = "DIGITADOR_GLOBAL";
 export const ROLES_GLOBALES = ["SUPER_ADMIN", "DIGITADOR_GLOBAL"];
+
+/** Roles que ven la cobertura de personeros (incluye correos del equipo). */
+export const ROLES_VER_PERSONEROS = [
+  ...ROLES_GLOBALES,
+  "COORD_PROVINCIAL",
+  "RESPONSABLE_DISTRITAL",
+  "COORD_LOCAL",
+];
+
+/** Roles que dan de alta personeros (los coordinadores, dentro de su alcance). */
+export const ROLES_REGISTRAN_PERSONEROS = [
+  ...ROLES_GLOBALES,
+  "COORD_PROVINCIAL",
+  "RESPONSABLE_DISTRITAL",
+];
 
 export function esRolGlobal(rol?: string | null): boolean {
   return !!rol && ROLES_GLOBALES.includes(rol);
@@ -163,12 +180,71 @@ export async function login(email: string, contrasena: string): Promise<SesionLo
   });
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(
-      typeof data?.detail === "string" ? data.detail : `Login falló (${res.status})`
-    );
+    /* El 422 de FastAPI trae `detail` como lista de validaciones: mostrar
+     * «Login falló (422)» no le dice nada a quien está en la puerta del
+     * cómputo. Los dos casos se explican en el idioma de la pantalla. */
+    const detalle = typeof data?.detail === "string" ? data.detail : null;
+    if (res.status === 401) throw new Error(detalle ?? "Credenciales inválidas");
+    if (res.status === 422)
+      throw new Error(detalle ?? "Revisá el correo y la contraseña.");
+    throw new Error(detalle ?? `No se pudo iniciar sesión (${res.status}).`);
   }
-  localStorage.setItem(CLAVE_SESION, JSON.stringify(data));
-  return data as SesionLocal;
+  /* El backend informa la duración (`expira_en_horas`), no la fecha de corte:
+   * sin `expira_at` local, `sesionGuardada` aceptaba un token ya revocado y la
+   * app entraba a la sala con todas las escrituras en 401. */
+  const sesion: SesionLocal = {
+    ...(data as SesionLocal),
+    expira_at: vencimiento(data?.expira_en_horas),
+  };
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+  return sesion;
+}
+
+/** Fecha ISO en la que vence una sesión emitida ahora mismo. */
+function vencimiento(horas: unknown): string | undefined {
+  const h = Number(horas);
+  if (!Number.isFinite(h) || h <= 0) return undefined;
+  return new Date(Date.now() + h * 3_600_000).toISOString();
+}
+
+/** Token revocado o vencido: se descarta la sesión y la app vuelve a la
+ *  portada de acceso. Centralizado para que cualquier cliente HTTP (el de la
+ *  segunda vuelta incluido) responda igual ante un 401. */
+export function sesionExpirada(): never {
+  localStorage.removeItem(CLAVE_SESION);
+  /* La portada lee este aviso una sola vez: sin él, el usuario aparece en el
+   * login sin saber si lo cerró alguien, si venció la sesión o si falló la red. */
+  try {
+    sessionStorage.setItem(
+      CLAVE_AVISO,
+      "Tu sesión venció o se cerró desde otro equipo. Volvé a entrar."
+    );
+  } catch {
+    /* navegador sin sessionStorage: el login funciona igual */
+  }
+  window.location.reload();
+  throw new Error("Sesión expirada");
+}
+
+const CLAVE_AVISO = "sesion_aviso";
+
+/** Aviso de una sola vez para la portada de acceso (sesión vencida).
+ *
+ * Se guarda en una variable de módulo: StrictMode monta la portada dos veces y
+ * un `useState(avisoSesion)` que borrase la marca al leer la perdería en el
+ * segundo montaje. Así el aviso se consume una vez de sessionStorage y se
+ * mantiene durante toda la carga de la página. */
+let avisoLeido: string | null | undefined;
+
+export function avisoSesion(): string | null {
+  if (avisoLeido !== undefined) return avisoLeido;
+  try {
+    avisoLeido = sessionStorage.getItem(CLAVE_AVISO);
+    if (avisoLeido) sessionStorage.removeItem(CLAVE_AVISO);
+  } catch {
+    avisoLeido = null;
+  }
+  return avisoLeido;
 }
 
 export async function logout(): Promise<void> {
@@ -214,12 +290,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: headersAuth(),
     ...init,
   });
-  if (res.status === 401) {
-    // Token expirado o revocado: fuera y a re-login
-    localStorage.removeItem(CLAVE_SESION);
-    window.location.reload();
-    throw new Error("Sesión expirada");
-  }
+  if (res.status === 401) sesionExpirada();
   if (!res.ok) {
     throw new Error(await errorMessage(res, "Request failed"));
   }
@@ -267,11 +338,7 @@ export const api = {
       body: fd,
       headers: s ? { Authorization: `Bearer ${s.token}` } : {},
     }).then(async (r) => {
-      if (r.status === 401) {
-        localStorage.removeItem(CLAVE_SESION);
-        window.location.reload();
-        throw new Error("Sesión expirada");
-      }
+      if (r.status === 401) sesionExpirada();
       if (!r.ok) throw new Error(await errorMessage(r, "OCR failed"));
       return r.json();
     });
@@ -294,11 +361,7 @@ export const api = {
       body: fd,
       headers: s ? { Authorization: `Bearer ${s.token}` } : {},
     }).then(async (r) => {
-      if (r.status === 401) {
-        localStorage.removeItem(CLAVE_SESION);
-        window.location.reload();
-        throw new Error("Sesión expirada");
-      }
+      if (r.status === 401) sesionExpirada();
       if (!r.ok) throw new Error(await errorMessage(r, "No se pudo subir la imagen"));
       const d = (await r.json()) as {
         url: string;
@@ -314,13 +377,71 @@ export const api = {
   usuarios: () => request<UsuarioAdmin[]>("/auth/usuarios"),
   crearUsuario: (payload: UsuarioCrear) =>
     request<UsuarioAdmin>("/auth/usuarios", { method: "POST", body: JSON.stringify(payload) }),
-  editarUsuario: (id: number, payload: { telefono?: string; activo?: boolean; alcance_ubigeos?: string[] }) =>
+  editarUsuario: (id: number, payload: {
+    nombres?: string;
+    apellidos?: string;
+    telefono?: string;
+    activo?: boolean;
+    alcance_ubigeos?: string[];
+  }) =>
     request<UsuarioAdmin>(`/auth/usuarios/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
+  eliminarUsuario: (id: number) =>
+    request<{ ok: boolean; eliminado: string; email: string }>(`/auth/usuarios/${id}`, {
+      method: "DELETE",
+    }),
   resetClave: (id: number, nueva_clave: string) =>
     request<{ ok: boolean; mensaje: string }>(`/auth/usuarios/${id}/clave`, {
       method: "POST",
       body: JSON.stringify({ nueva_clave }),
     }),
+  /* Respaldo de claves (bóveda del backend): la credencial alimenta el
+     WhatsApp de accesos; el Excel es el plan B si el sistema cae y su carga
+     de vuelta reconstruye las cuentas. Sólo SUPER_ADMIN. */
+  /* Credencial respaldada de una cuenta (para el WhatsApp de accesos).
+   * `null` = no tiene clave respaldada (cuenta sembrada o anterior al
+   * respaldo): el panel ofrece generarle una clave nueva y enviarla. */
+  credencialUsuario: async (id: number): Promise<{
+    usuario_id: number;
+    email: string;
+    nombre_completo: string;
+    rol: string;
+    password_visible: string;
+  } | null> => {
+    const s = sesionGuardada();
+    const r = await fetch(`${BASE}/auth/usuarios/${id}/credencial`, {
+      headers: s ? { Authorization: `Bearer ${s.token}` } : {},
+    });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(await errorMessage(r, "No se pudo leer la credencial"));
+    return r.json();
+  },
+  credencialesExcel: async (): Promise<Blob> => {
+    const s = sesionGuardada();
+    const r = await fetch(`${BASE}/auth/usuarios/credenciales.xlsx`, {
+      headers: s ? { Authorization: `Bearer ${s.token}` } : {},
+    });
+    if (r.status === 401) sesionExpirada();
+    if (!r.ok) throw new Error(await errorMessage(r, "No se pudo generar el Excel"));
+    return r.blob();
+  },
+  importarCredenciales: (file: File) => {
+    const fd = new FormData();
+    fd.append("archivo", file);
+    const s = sesionGuardada();
+    return fetch(`${BASE}/auth/usuarios/importar-credenciales`, {
+      method: "POST",
+      body: fd,
+      headers: s ? { Authorization: `Bearer ${s.token}` } : {},
+    }).then(async (r) => {
+      if (r.status === 401) sesionExpirada();
+      if (!r.ok) throw new Error(await errorMessage(r, "No se pudo cargar el Excel"));
+      return r.json() as Promise<{
+        creados: number;
+        actualizados: number;
+        errores: Array<{ fila: number; usuario: string; error: string }>;
+      }>;
+    });
+  },
   miEstado: () => request<MiEstado>("/v1/campo/mi-estado"),
   personeros: () => request<PersoneroEquipo[]>("/v1/campo/personeros"),
   asignar: (payload: { usuario_id: number; numero_mesa: string; tipo: string; notas?: string }) =>
@@ -449,6 +570,58 @@ export const api = {
     new WebSocket(
       `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws/dashboard?token=${token}`
     ),
+  /* Zona ONPE — comparar nuestra acta con la del mismo (mesa, nivel).
+     La validación NUNCA modifica el acta: solo lee y registra append-only. */
+  onpeComparar: (numeroMesa: string, nivel: NivelOnpe) =>
+    request<OnpeComparacion>(
+      `/onpe/actas/${encodeURIComponent(numeroMesa)}/comparar?nivel=${nivel}`
+    ),
+  onpeValidar: (numeroMesa: string, nivel: NivelOnpe, motivo?: string) =>
+    request<OnpeComparacion>(
+      `/onpe/actas/${encodeURIComponent(numeroMesa)}/validar?nivel=${nivel}`,
+      { method: "POST", body: JSON.stringify({ motivo }) }
+    ),
+  onpeEstado: () => request<OnpeEstado>("/onpe/estado"),
+  /* Sección "Actas ONPE": navegación del espejo oficial por mesa.
+     Lista paginada con filtros + ficha del acta oficial (pie, votos por
+     organización en orden de cédula, imagen escaneada, validaciones). */
+  onpeActas: (f: {
+    mesa?: string; ubigeo?: string; nivel?: NivelOnpe; estado?: string;
+    con_imagen?: boolean; validacion?: string; pagina?: number; page_size?: number;
+  }) => {
+    const q = new URLSearchParams();
+    if (f.mesa) q.set("mesa", f.mesa);
+    if (f.ubigeo) q.set("ubigeo", f.ubigeo);
+    if (f.nivel) q.set("nivel", f.nivel);
+    if (f.estado) q.set("estado", f.estado);
+    if (f.con_imagen) q.set("con_imagen", "true");
+    if (f.validacion) q.set("validacion", f.validacion);
+    q.set("pagina", String(f.pagina ?? 1));
+    q.set("page_size", String(f.page_size ?? 50));
+    return request<OnpeActaLista>(`/onpe/actas?${q.toString()}`);
+  },
+  onpeActaDetalle: (numeroMesa: string, nivel: NivelOnpe) =>
+    request<OnpeActaDetalle>(
+      `/onpe/actas/${encodeURIComponent(numeroMesa)}/detalle?nivel=${nivel}`
+    ),
+  /* Sala de Computo OFICIAL: resultados publicados por la ONPE, leidos de la
+     zona espejo onpe_* (solo lectura). NO son los resultados del sistema. */
+  onpeSala: (nivel: NivelOnpe) =>
+    request<{
+      nivel: NivelOnpe; actas: number; mesas: number; electorado: number;
+      votos_emitidos: number; votos_validos: number; blancos: number;
+      nulos: number; impugnados: number; participacion: number;
+      candidatos: { organizacion: string; votos: number; porcentaje: number }[];
+      por_distrito: { ubigeo: string; votos: number; porcentaje: number;
+                      organizacion: string | null }[];
+      fuente?: string; mensaje?: string; generado_at?: string;
+    }>(`/onpe/sala?nivel=${nivel}`),
+  /* Estado ONPE por lote de mesas (máx. 200): alimenta el indicador de la
+     tabla y el filtro "solo con diferencias". Solo devuelve mesas con acta ONPE. */
+  onpeResultados: (mesas: string[]) =>
+    request<Array<{ numero_mesa: string; estado_onpe: string | null; resultado: string | null }>>(
+      `/onpe/resultados?mesas=${encodeURIComponent(mesas.join(","))}`
+    ),
   /* Museo IA — prompt JSON consolidado para el LLM. */
   museoIaPrompt: (payload: {
     tipo_eleccion?: string; top?: number; tono?: string;
@@ -469,11 +642,7 @@ export const api = {
       body: fd,
       headers: s ? { Authorization: `Bearer ${s.token}` } : {},
     }).then(async (r) => {
-      if (r.status === 401) {
-        localStorage.removeItem(CLAVE_SESION);
-        window.location.reload();
-        throw new Error("Sesión expirada");
-      }
+      if (r.status === 401) sesionExpirada();
       if (!r.ok) throw new Error(await errorMessage(r, "Upload failed"));
       return r.json();
     });

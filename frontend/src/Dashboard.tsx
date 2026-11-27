@@ -119,7 +119,7 @@ function Kpi({ etiqueta, valor, sub }: { etiqueta: string; valor: string; sub?: 
   );
 }
 
-const refrescoIcono = <span className="ml-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />;
+const refrescoIcono = <span className="ml-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#F1F8F4]0" />;
 
 export default function Dashboard() {
   const [nivel, setNivel] = useState<string>("DISTRITAL");
@@ -214,7 +214,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center gap-2">
           {ubigeoSel && (
             <button onClick={() => setUbigeoSel("")}
-              className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-black text-red-700">
+              className="rounded-lg border border-[#F2D3D0] bg-[#FDF3F2] px-2.5 py-1.5 text-[11px] font-black text-[#A82B24]">
               ✕ {nombreUbigeo}
             </button>
           )}
@@ -233,7 +233,7 @@ export default function Dashboard() {
       </div>
 
       {error && (
-        <p className="rounded bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>
+        <p className="rounded bg-[#FDF3F2] px-3 py-2 text-sm font-semibold text-[#A82B24]">{error}</p>
       )}
       {cargando && <p className="py-6 text-center text-sm text-slate-500">Cargando cómputo…</p>}
 
@@ -257,15 +257,15 @@ export default function Dashboard() {
               con los VOTANTES de su cabecera y no exceder los electores
               hábiles del padrón. Si algo no cuadra, hay datos erróneos. */}
           {(resumen.inconsistencias?.length ?? 0) > 0 && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+            <div className="rounded-xl border border-amber-300 bg-[#FFF8E9] p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white">
+                <span className="rounded-full bg-[#FFF8E9]0 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white">
                   ⚠ Datos erróneos detectados
                 </span>
                 <span className="text-sm font-bold text-amber-900">
                   {resumen.inconsistencias!.length} acta{resumen.inconsistencias!.length === 1 ? "" : "s"} cuyo total NO coincide
                 </span>
-                <span className="ml-auto text-[11px] font-medium text-amber-700">
+                <span className="ml-auto text-[11px] font-medium text-[#8A5410]">
                   Σ votos emitidos {resumen.votos_emitidos.toLocaleString("es-PE")} vs votantes declarados {(resumen.total_votantes_actas ?? 0).toLocaleString("es-PE")} · electores hábiles {resumen.electores_habiles.toLocaleString("es-PE")}
                 </span>
               </div>
@@ -277,8 +277,8 @@ export default function Dashboard() {
                       title="Abrir la ficha del acta"
                       className={`w-full rounded-lg border px-3 py-2 text-left text-xs transition hover:shadow-sm ${
                         i.tipo === "EXCEDE_PADRON"
-                          ? "border-red-300 bg-red-50 text-red-800 hover:border-red-400"
-                          : "border-amber-200 bg-white text-amber-900 hover:border-amber-400"
+                          ? "border-red-300 bg-[#FDF3F2] text-[#A82B24] hover:border-red-400"
+                          : "border-[#EFE0C4] bg-white text-amber-900 hover:border-amber-400"
                       }`}>
                       <span className="font-mono font-black underline decoration-dotted underline-offset-2">{i.numero_mesa}</span>
                       {" "}
@@ -291,7 +291,7 @@ export default function Dashboard() {
                   </li>
                 ))}
                 {(resumen.inconsistencias?.length ?? 0) > 6 && (
-                  <li className="px-3 text-[11px] font-bold text-amber-700">
+                  <li className="px-3 text-[11px] font-bold text-[#8A5410]">
                     …y {(resumen.inconsistencias?.length ?? 0) - 6} más. Revise la bandeja de actas.
                   </li>
                 )}
@@ -342,15 +342,15 @@ export default function Dashboard() {
               Estado de las actas
             </h4>
             <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full bg-emerald-500" style={{
+              <div className="h-full bg-[#F1F8F4]0" style={{
                 width: `${resumen.total_mesas ? (100 * resumen.actas_normales) / resumen.total_mesas : 0}%` }} />
-              <div className="h-full bg-amber-500" style={{
+              <div className="h-full bg-[#FFF8E9]0" style={{
                 width: `${resumen.total_mesas ? (100 * resumen.actas_observadas) / resumen.total_mesas : 0}%` }} />
             </div>
             <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs font-bold text-slate-600">
-              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#F1F8F4]0" />
                 {resumen.actas_normales} contabilizadas</span>
-              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
+              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#FFF8E9]0" />
                 {resumen.actas_observadas} observadas</span>
               <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-slate-300" />
                 {Math.max(0, resumen.total_mesas - resumen.total_actas)} pendientes</span>
@@ -565,7 +565,7 @@ export default function Dashboard() {
                     </div>
                     <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className={`h-full rounded-full ${d.avance_pct >= 80 ? "bg-emerald-500" : d.avance_pct >= 40 ? "bg-amber-500" : "bg-red-500"}`}
+                        className={`h-full rounded-full ${d.avance_pct >= 80 ? "bg-[#F1F8F4]0" : d.avance_pct >= 40 ? "bg-[#FFF8E9]0" : "bg-[#FDF3F2]0"}`}
                         style={{ width: `${Math.min(100, d.avance_pct)}%` }}
                       />
                     </div>
@@ -584,7 +584,7 @@ export default function Dashboard() {
               Actas observadas ({resumen.observadas.length})
             </h4>
             {resumen.observadas.length === 0 ? (
-              <p className="py-4 text-center text-sm font-semibold text-emerald-700">
+              <p className="py-4 text-center text-sm font-semibold text-[#0E7A4A]">
                 ✓ Sin observadas en este corte.
               </p>
             ) : (

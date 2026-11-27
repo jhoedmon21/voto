@@ -13,7 +13,9 @@ import { Alerta, Boton, Cargando } from "./ui";
  *
  *  El SUPER_ADMIN crea cualquier rol; los coordinadores crean hacia abajo
  *  dentro de su alcance (el backend lo exige por prefijo de ubigeo).
- *  Acciones por fila: activar/desactivar, restablecer clave, editar alcance.
+ *  Acciones por fila: activar/desactivar, restablecer clave, editar alcance,
+ *  corregir nombre y teléfono, y eliminar la cuenta (con el DNI escrito a mano
+ *  como confirmación, porque el borrado no se puede deshacer).
  * ==================================================================== */
 
 const ROL_COLOR: Record<string, string> = {
@@ -49,6 +51,16 @@ export default function UsuariosPanel() {
   const [form, setForm] = useState<UsuarioCrear>(formVacio);
   const [alcanceTexto, setAlcanceTexto] = useState("");
   const [guardando, setGuardando] = useState(false);
+  /* Edición y borrado van en su propio diálogo: en la tabla hay cuatro
+   * botones por fila y un borrado ahí mismo se pulsa sin querer. */
+  const [editando, setEditando] = useState<UsuarioAdmin | null>(null);
+  const [eNombres, setENombres] = useState("");
+  const [eApellidos, setEApellidos] = useState("");
+  const [eTelefono, setETelefono] = useState("");
+  const [borrando, setBorrando] = useState<UsuarioAdmin | null>(null);
+  const [confirmacion, setConfirmacion] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [errorDialogo, setErrorDialogo] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -138,6 +150,59 @@ export default function UsuariosPanel() {
       setMensaje(`Alcance de ${act.email} actualizado.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const abrirEdicion = (u: UsuarioAdmin) => {
+    setEditando(u);
+    setErrorDialogo(null);
+    setENombres(u.nombres);
+    setEApellidos(u.apellidos);
+    setETelefono(u.telefono ?? "");
+  };
+
+  const guardarEdicion = async () => {
+    if (!editando) return;
+    if (!eNombres.trim() || !eApellidos.trim()) {
+      return setErrorDialogo("Nombres y apellidos no pueden quedar vacíos.");
+    }
+    setOcupado(true);
+    setErrorDialogo(null);
+    try {
+      const act = await api.editarUsuario(editando.id, {
+        nombres: eNombres.trim(),
+        apellidos: eApellidos.trim(),
+        telefono: eTelefono.trim(),
+      });
+      setUsuarios((list) => list.map((x) => (x.id === act.id ? act : x)));
+      setMensaje(`Datos de ${act.email} actualizados.`);
+      setEditando(null);
+    } catch (e) {
+      setErrorDialogo(e instanceof Error ? e.message : String(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const abrirBorrado = (u: UsuarioAdmin) => {
+    setBorrando(u);
+    setErrorDialogo(null);
+    setConfirmacion("");
+  };
+
+  const eliminar = async () => {
+    if (!borrando) return;
+    setOcupado(true);
+    setErrorDialogo(null);
+    try {
+      const r = await api.eliminarUsuario(borrando.id);
+      setUsuarios((list) => list.filter((x) => x.id !== borrando.id));
+      setMensaje(`${r.eliminado} (${r.email}) eliminado.`);
+      setBorrando(null);
+    } catch (e) {
+      setErrorDialogo(e instanceof Error ? e.message : String(e));
+    } finally {
+      setOcupado(false);
     }
   };
 
@@ -267,6 +332,14 @@ export default function UsuariosPanel() {
                       className="rounded bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 hover:bg-amber-100">
                       Alcance
                     </button>
+                    <button onClick={() => abrirEdicion(u)}
+                      className="rounded bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200">
+                      Editar
+                    </button>
+                    <button onClick={() => abrirBorrado(u)}
+                      className="rounded bg-red-50 px-2.5 py-1 text-xs font-bold text-red-800 hover:bg-red-100">
+                      Eliminar
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -274,6 +347,95 @@ export default function UsuariosPanel() {
           </tbody>
         </table>
       </div>
+
+      {/* ------------------------- Editar usuario ------------------------- */}
+      {editando && (
+        <div role="dialog" aria-modal="true" aria-label="Editar usuario"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <p className="text-sm font-black uppercase tracking-wider text-[#E02020]">
+              Editar usuario
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {editando.email} · DNI {editando.dni} · {editando.rol}
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-bold text-slate-600">
+                Nombres
+                <input value={eNombres} onChange={(e) => setENombres(e.target.value)} autoFocus
+                  className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+              <label className="text-xs font-bold text-slate-600">
+                Apellidos
+                <input value={eApellidos} onChange={(e) => setEApellidos(e.target.value)}
+                  className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm" />
+              </label>
+              <label className="text-xs font-bold text-slate-600 sm:col-span-2">
+                Teléfono
+                <input value={eTelefono} onChange={(e) => setETelefono(e.target.value)}
+                  placeholder="Sin teléfono" inputMode="tel"
+                  className="mt-1 w-full rounded border border-slate-300 px-3 py-2 font-mono text-sm" />
+              </label>
+            </div>
+            {errorDialogo && (
+              <p className="mt-3 rounded bg-red-50 px-3 py-2 text-xs font-bold text-red-800">
+                {errorDialogo}
+              </p>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setEditando(null)}
+                className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">
+                Cancelar
+              </button>
+              <button onClick={() => void guardarEdicion()} disabled={ocupado}
+                className="rounded-lg bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50">
+                {ocupado ? "Guardando…" : "Guardar cambios"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ------------------------ Eliminar usuario ------------------------ */}
+      {borrando && (
+        <div role="dialog" aria-modal="true" aria-label="Eliminar usuario"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <p className="text-sm font-black uppercase tracking-wider text-red-700">
+              Eliminar usuario
+            </p>
+            <p className="mt-2 text-sm text-slate-700">
+              ¿Eliminar a <strong>{borrando.nombre_completo}</strong> ({borrando.email}, rol{" "}
+              {borrando.rol})? Se borra la cuenta, su alcance y sus sesiones. No se puede
+              deshacer.
+            </p>
+            <label className="mt-3 block text-xs font-bold text-slate-600">
+              Escribí el DNI <span className="font-mono">{borrando.dni}</span> para confirmar
+              <input value={confirmacion}
+                onChange={(e) => setConfirmacion(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                inputMode="numeric" placeholder="8 dígitos"
+                aria-label="DNI para confirmar la eliminación"
+                className="mt-1 w-full rounded border border-slate-300 px-3 py-2 font-mono text-sm" />
+            </label>
+            {errorDialogo && (
+              <p className="mt-3 rounded bg-red-50 px-3 py-2 text-xs font-bold text-red-800">
+                {errorDialogo}
+              </p>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setBorrando(null)}
+                className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">
+                Cancelar
+              </button>
+              <button onClick={() => void eliminar()}
+                disabled={ocupado || confirmacion !== borrando.dni}
+                className="rounded-lg bg-red-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-30">
+                {ocupado ? "Eliminando…" : "Eliminar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

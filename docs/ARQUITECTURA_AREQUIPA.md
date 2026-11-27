@@ -1,5 +1,11 @@
 # Arquitectura — Sistema de Control Político y Cómputo de Votos · Arequipa 2026
 
+> **Documento histórico (primera vuelta).** Describe el sistema de 4 columnas y
+> 16 organizaciones del 4-oct-2026. Desde el 2026-11-12 el sistema opera **sólo
+> la segunda vuelta regional** (una columna, dos fórmulas): ver
+> [`NORMAS_ONPE_SEGUNDA_VUELTA.md`](NORMAS_ONPE_SEGUNDA_VUELTA.md). La PWA que
+> menciona aquí (`actas-movil.html`) está archivada en `frontend/legacy/`.
+
 Documento de arquitectura del sistema de captura, validación y cómputo de actas
 para la Región Arequipa (8 provincias / 109 distritos) en las tres elecciones
 simultáneas: **Gobierno Regional**, **Municipal Provincial** y **Municipal

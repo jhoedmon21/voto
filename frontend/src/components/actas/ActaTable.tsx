@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ActaRecord, ActaStatusFila, ResumenStatus, ResumenStatusParams, ActaEstado } from "../../types";
 import { api } from "../../api";
 import { Boton, Input } from "../ui";
 import ActaDetailModal from "../ActaDetailModal";
+import OnpeValidacionModal from "../OnpeValidacionModal";
 import SideBySideDigitization from "./actas/SideBySideDigitization";
 import ActaValidationView from "./actas/ActaValidationView";
 import ActaHistoryPanel from "./actas/ActaHistoryPanel";
@@ -24,6 +25,34 @@ const BADGE: Record<string, string> = {
   VALIDADA: "bg-emerald-100 text-emerald-800",
   CERRADA: "bg-slate-100 text-slate-700",
 };
+
+/* Indicador ONPE por acta (GET /api/onpe/resultados de la página visible). */
+const ONPE_UI: Record<string, { texto: string; clase: string }> = {
+  COINCIDE: { texto: "ONPE ✓", clase: "bg-emerald-100 text-emerald-800" },
+  DIFIERE: { texto: "ONPE ✗", clase: "bg-red-100 text-red-800" },
+  ONPE_OBSERVADA: { texto: "ONPE obs.", clase: "bg-amber-100 text-amber-800" },
+  LOCAL_INCOMPLETA: { texto: "local incompleta", clase: "bg-orange-100 text-orange-800" },
+  ONPE_NO_DISPONIBLE: { texto: "sin datos ONPE", clase: "bg-slate-100 text-slate-600" },
+};
+
+function InsigniaOnpe({ estado }: { estado: string | null | undefined }) {
+  // undefined: mesa sin acta ONPE importada; null: importada pero sin validar.
+  if (estado === undefined) {
+    return <span title="Mesa sin acta ONPE importada"
+      className="ml-1.5 inline-block rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-black text-slate-500">ONPE —</span>;
+  }
+  const ui = estado ? ONPE_UI[estado] : null;
+  if (!ui) {
+    return <span title="Acta ONPE importada, aún sin validar"
+      className="ml-1.5 inline-block rounded-full bg-blue-50 px-1.5 py-0.5 text-[9px] font-black text-blue-700">ONPE ·</span>;
+  }
+  return (
+    <span title={`Validación ONPE: ${ui.texto}`}
+      className={`ml-1.5 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-black ${ui.clase}`}>
+      {ui.texto}
+    </span>
+  );
+}
 
 function fechaCorta(iso: string | null): string {
   if (!iso) return "—";
@@ -70,6 +99,8 @@ export default function ActaTable({
   const [editarActa, setEditarActa] = useState<ActaRecord | null>(null);
   const [validarActa, setValidarActa] = useState<ActaRecord | null>(null);
   const [historialActa, setHistorialActa] = useState<ActaRecord | null>(null);
+  const [onpeMesa, setOnpeMesa] = useState<string | null>(null);
+  const [onpeMap, setOnpeMap] = useState<Record<string, string | null>>({});
 
   useEffect(() => {
     api.provincias().then(setProvincias).catch(() => setProvincias([]));
@@ -122,6 +153,22 @@ export default function ActaTable({
     const t = setInterval(() => { if (!verActa && !editarActa && !validarActa && !historialActa) void cargar(); }, 30000);
     return () => clearInterval(t);
   }, [cargar, verActa, editarActa, validarActa, historialActa]);
+
+  /* Indicador ONPE: resultados de las mesas visibles (una llamada por página). */
+  useEffect(() => {
+    const mesas = (data?.filas ?? []).map((f) => f.numero_mesa);
+    if (mesas.length === 0) { setOnpeMap({}); return; }
+    let vivo = true;
+    api.onpeResultados(mesas)
+      .then((rs) => {
+        if (!vivo) return;
+        const m: Record<string, string | null> = {};
+        rs.forEach((r) => { m[r.numero_mesa] = r.resultado; });
+        setOnpeMap(m);
+      })
+      .catch(() => { if (vivo) setOnpeMap({}); });
+    return () => { vivo = false; };
+  }, [data]);
 
   const selProvincia = (v: string) => { setProvincia(v); setPagina(1); };
   const selDistrito = (v: string) => { setDistrito(v); setPagina(1); };
@@ -290,6 +337,7 @@ export default function ActaTable({
                           sin imagen
                         </span>
                       )}
+                      <InsigniaOnpe estado={onpeMap[f.numero_mesa]} />
                     </td>
                     <td className="px-4 py-2.5 text-xs text-slate-600">{f.digitador ?? "—"}</td>
                     <td className="px-4 py-2.5 font-mono text-[11px] tabular-nums text-slate-500">{fechaCorta(f.actualizada_en)}</td>
@@ -308,6 +356,9 @@ export default function ActaTable({
                             <button onClick={() => abrirEditar(f.acta_id)} className="rounded-lg bg-red-100 px-2.5 py-1.5 text-[11px] font-bold text-red-800 hover:bg-red-200">Editar</button>
                             <button onClick={() => abrirValidar(f.acta_id)} className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-200">Validar</button>
                             <button onClick={() => abrirHistorial(f.acta_id)} className="rounded-lg bg-violet-100 px-2.5 py-1.5 text-[11px] font-bold text-violet-800 hover:bg-violet-200">Historial</button>
+                            <button onClick={() => setOnpeMesa(f.numero_mesa)}
+                              title="Validar acta contra los resultados oficiales de la ONPE"
+                              className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-800 hover:bg-blue-100">ONPE</button>
                             {f.tiene_foto && <button onClick={() => abrirFoto(f.acta_id)} className="rounded-lg bg-violet-100 px-2.5 py-1.5 text-[11px] font-bold text-violet-800 hover:bg-violet-200">Foto</button>}
                           </>
                         )}
@@ -339,6 +390,10 @@ export default function ActaTable({
       {editarActa && <SideBySideDigitization acta={editarActa} onClose={() => setEditarActa(null)} onSave={() => { setEditarActa(null); void cargar(); }} mode="edit" />}
       {validarActa && <ActaValidationView acta={validarActa} onClose={() => setValidarActa(null)} onValidated={() => { setValidarActa(null); void cargar(); }} />}
       {historialActa && <ActaHistoryPanel acta={historialActa} onClose={() => setHistorialActa(null)} />}
+      {onpeMesa && (
+        <OnpeValidacionModal numeroMesa={onpeMesa} onClose={() => setOnpeMesa(null)}
+          onValidado={() => void cargar()} />
+      )}
     </div>
   );
 }

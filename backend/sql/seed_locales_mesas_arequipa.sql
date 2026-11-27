@@ -1,6 +1,6 @@
 -- Locales de votación y mesas de Arequipa — generado por onpe-scraper
--- Generado: 2026-09-22T16:43:39.232186+00:00
--- Locales: 491 | Mesas: 4194
+-- Generado: 2026-10-08T12:30:29.589920+00:00
+-- Locales: 491 | Mesas: 4193
 --
 -- Requiere que el ubigeo ya esté cargado (seed_ubigeo_arequipa.sql).
 BEGIN;
@@ -10,9 +10,6 @@ INSERT INTO locales_votacion (ubigeo, codigo_local, nombre, direccion, latitud, 
     ('040101', '0572', 'IE JUANA CERVANTES DE BOLOGNESI', 'MALECON VALLECITO SN', NULL, NULL)
 ON CONFLICT (ubigeo, codigo_local) DO UPDATE SET
     nombre = EXCLUDED.nombre, direccion = EXCLUDED.direccion;
-INSERT INTO mesas (local_id, numero_mesa, electores_habiles) VALUES
-    ((SELECT id FROM locales_votacion WHERE ubigeo = '040101' AND codigo_local = '0572'), '005174', 250)
-ON CONFLICT (local_id, numero_mesa) DO NOTHING;
 INSERT INTO mesas (local_id, numero_mesa, electores_habiles) VALUES
     ((SELECT id FROM locales_votacion WHERE ubigeo = '040101' AND codigo_local = '0572'), '005175', 250)
 ON CONFLICT (local_id, numero_mesa) DO NOTHING;

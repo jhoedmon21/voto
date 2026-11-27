@@ -1,0 +1,137 @@
+{
+ "archivos": [
+  "C62014-aa5d73a8fc038fb7b9450de990656b0d55f1f23271ada05cecf761b207a26b28.pdf",
+  "C62014-bbe11fe74e943ec30ed6c409e5d8b5e40b2cbed90b637524ead1fb38b8e740e4.pdf"
+ ],
+ "blancos": 4,
+ "electoresHabiles": 300,
+ "estado": "CONTABILIZADA",
+ "id": 517704010103,
+ "idEleccion": 3,
+ "impugnados": 0,
+ "localVotacion": "IE JUANA CERVANTES DE BOLOGNESI",
+ "nivel": "provincial",
+ "nulos": 17,
+ "numeroCopia": "24",
+ "numero_mesa": "005177",
+ "participacion": 81.667,
+ "totalVotantes": 245,
+ "ubigeo": "040101",
+ "votos": [
+  {
+   "columna": 7,
+   "organizacion": "RENOVACIÓN POPULAR PERÚ",
+   "votos": 70
+  },
+  {
+   "columna": 23,
+   "organizacion": "FUERZA AREQUIPEÑA",
+   "votos": 29
+  },
+  {
+   "columna": 11,
+   "organizacion": "AHORA NACIÓN - AN",
+   "votos": 23
+  },
+  {
+   "columna": 14,
+   "organizacion": "PARTIDO DEL BUEN GOBIERNO",
+   "votos": 22
+  },
+  {
+   "columna": 12,
+   "organizacion": "PRIMERO LA GENTE - COMUNIDAD, ECOLOGÍA, LIBERTAD Y PROGRESO",
+   "votos": 16
+  },
+  {
+   "columna": 20,
+   "organizacion": "YO AREQUIPA",
+   "votos": 14
+  },
+  {
+   "columna": 21,
+   "organizacion": "MOVIMIENTO REGIONAL AREQUIPA AVANCEMOS",
+   "votos": 11
+  },
+  {
+   "columna": 22,
+   "organizacion": "AREQUIPA, TRADICIÓN Y FUTURO",
+   "votos": 10
+  },
+  {
+   "columna": 1,
+   "organizacion": "ALIANZA PARA EL PROGRESO",
+   "votos": 7
+  },
+  {
+   "columna": 17,
+   "organizacion": "PARTIDO APRISTA PERUANO",
+   "votos": 7
+  },
+  {
+   "columna": 4,
+   "organizacion": "ACCIÓN POPULAR",
+   "votos": 5
+  },
+  {
+   "columna": 16,
+   "organizacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "votos": 4
+  },
+  {
+   "columna": 10,
+   "organizacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "votos": 2
+  },
+  {
+   "columna": 13,
+   "organizacion": "PROGRESEMOS",
+   "votos": 2
+  },
+  {
+   "columna": 8,
+   "organizacion": "PARTIDO POPULAR CRISTIANO - PPC",
+   "votos": 1
+  },
+  {
+   "columna": 15,
+   "organizacion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "votos": 1
+  },
+  {
+   "columna": 2,
+   "organizacion": "SALVEMOS AL PERÚ",
+   "votos": 0
+  },
+  {
+   "columna": 3,
+   "organizacion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "votos": 0
+  },
+  {
+   "columna": 5,
+   "organizacion": "PARTIDO CÍVICO OBRAS",
+   "votos": 0
+  },
+  {
+   "columna": 6,
+   "organizacion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "votos": 0
+  },
+  {
+   "columna": 9,
+   "organizacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "votos": 0
+  },
+  {
+   "columna": 18,
+   "organizacion": "PODEMOS PERÚ",
+   "votos": 0
+  },
+  {
+   "columna": 19,
+   "organizacion": "ALIANZA ELECTORAL VENCEREMOS",
+   "votos": 0
+  }
+ ]
+}

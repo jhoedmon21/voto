@@ -1,0 +1,9 @@
+=== QUÉ HACER EN EL NAVEGADOR (Firefox) ===
+1. Resuelve el CAPTCHA si aparece.
+2. Si el departamento no se selecciono solo, elige AREQUIPA.
+3. Navega UNA rama completa, con calma:
+     provincia -> distrito -> local -> mesa -> abrir el acta
+   Revisa los 4 niveles (regional/consejero/provincial/distrital)
+   y TAMBIEN abre el visor o descarga de la IMAGEN del acta.
+4. Ya esta: la grabacion se cierra sola y vuelca todo en
+   onpe_etl/data/endpoints_descubiertos.json

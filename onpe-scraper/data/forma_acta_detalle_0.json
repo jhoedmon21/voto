@@ -1,0 +1,594 @@
+{
+  "data": {
+    "id": 692504011203,
+    "idMesa": null,
+    "codigoMesa": "006925",
+    "descripcionMesa": "006925",
+    "idEleccion": 3,
+    "ubigeoNivel01": "AREQUIPA",
+    "ubigeoNivel02": "AREQUIPA",
+    "ubigeoNivel03": "QUEQUEÑA",
+    "centroPoblado": null,
+    "nombreLocalVotacion": "IEI QUEQUEÑA",
+    "totalElectoresHabiles": 258,
+    "totalVotosEmitidos": 222,
+    "totalVotosValidos": 191,
+    "totalAsistentes": 222,
+    "porcentajeParticipacionCiudadana": 86.047,
+    "estadoActa": "D",
+    "estadoComputo": "N",
+    "codigoEstadoActa": "C",
+    "descripcionEstadoActa": "Contabilizada",
+    "estadoActaResolucion": null,
+    "estadoDescripcionActaResolucion": null,
+    "descripcionSubEstadoActa": null,
+    "detalle": [
+      {
+        "nAgrupacionPolitica": 123,
+        "nPosicion": 12,
+        "cCodigo": "00000123",
+        "descripcion": "AHORA NACIÓN - AN",
+        "estado": 1,
+        "nVotos": 49,
+        "nPorcentajeVotosValidos": 25.654,
+        "nPorcentajeVotosEmitidos": 22.072,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 95,
+        "nPosicion": 1,
+        "cCodigo": "00000095",
+        "descripcion": "ALIANZA PARA EL PROGRESO",
+        "estado": 1,
+        "nVotos": 46,
+        "nPorcentajeVotosValidos": 24.084,
+        "nPorcentajeVotosEmitidos": 20.721,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 143,
+        "nPosicion": 24,
+        "cCodigo": "00000143",
+        "descripcion": "FUERZA AREQUIPEÑA",
+        "estado": 1,
+        "nVotos": 45,
+        "nPorcentajeVotosValidos": 23.56,
+        "nPorcentajeVotosEmitidos": 20.27,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 80,
+        "nPosicion": 80,
+        "cCodigo": "80",
+        "descripcion": "VOTOS EN BLANCO",
+        "estado": 1,
+        "nVotos": 19,
+        "nPorcentajeVotosValidos": null,
+        "nPorcentajeVotosEmitidos": 8.559,
+        "grafico": 0,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 144,
+        "nPosicion": 22,
+        "cCodigo": "00000144",
+        "descripcion": "MOVIMIENTO REGIONAL AREQUIPA AVANCEMOS",
+        "estado": 1,
+        "nVotos": 15,
+        "nPorcentajeVotosValidos": 7.853,
+        "nPorcentajeVotosEmitidos": 6.757,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 81,
+        "nPosicion": 81,
+        "cCodigo": "81",
+        "descripcion": "VOTOS NULOS",
+        "estado": 1,
+        "nVotos": 12,
+        "nPorcentajeVotosValidos": null,
+        "nPorcentajeVotosEmitidos": 5.405,
+        "grafico": 0,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 113,
+        "nPosicion": 13,
+        "cCodigo": "00000113",
+        "descripcion": "PRIMERO LA GENTE - COMUNIDAD, ECOLOGÍA, LIBERTAD Y PROGRESO",
+        "estado": 1,
+        "nVotos": 8,
+        "nPorcentajeVotosValidos": 4.188,
+        "nPorcentajeVotosEmitidos": 3.604,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 121,
+        "nPosicion": 15,
+        "cCodigo": "00000121",
+        "descripcion": "PARTIDO DEL BUEN GOBIERNO",
+        "estado": 1,
+        "nVotos": 5,
+        "nPorcentajeVotosValidos": 2.618,
+        "nPorcentajeVotosEmitidos": 2.252,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 110,
+        "nPosicion": 10,
+        "cCodigo": "00000110",
+        "descripcion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+        "estado": 1,
+        "nVotos": 4,
+        "nPorcentajeVotosValidos": 2.094,
+        "nPorcentajeVotosEmitidos": 1.802,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 122,
+        "nPosicion": 14,
+        "cCodigo": "00000122",
+        "descripcion": "PROGRESEMOS",
+        "estado": 1,
+        "nVotos": 4,
+        "nPorcentajeVotosValidos": 2.094,
+        "nPorcentajeVotosEmitidos": 1.802,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 137,
+        "nPosicion": 7,
+        "cCodigo": "00000137",
+        "descripcion": "RENOVACIÓN POPULAR PERÚ",
+        "estado": 1,
+        "nVotos": 3,
+        "nPorcentajeVotosValidos": 1.571,
+        "nPorcentajeVotosEmitidos": 1.351,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 145,
+        "nPosicion": 21,
+        "cCodigo": "00000145",
+        "descripcion": "YO AREQUIPA",
+        "estado": 1,
+        "nVotos": 3,
+        "nPorcentajeVotosValidos": 1.571,
+        "nPorcentajeVotosEmitidos": 1.351,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 142,
+        "nPosicion": 23,
+        "cCodigo": "00000142",
+        "descripcion": "AREQUIPA, TRADICIÓN Y FUTURO",
+        "estado": 1,
+        "nVotos": 3,
+        "nPorcentajeVotosValidos": 1.571,
+        "nPorcentajeVotosEmitidos": 1.351,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 93,
+        "nPosicion": 4,
+        "cCodigo": "00000093",
+        "descripcion": "ACCIÓN POPULAR",
+        "estado": 1,
+        "nVotos": 2,
+        "nPorcentajeVotosValidos": 1.047,
+        "nPorcentajeVotosEmitidos": 0.901,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 118,
+        "nPosicion": 8,
+        "cCodigo": "00000118",
+        "descripcion": "PARTIDO POPULAR CRISTIANO - PPC",
+        "estado": 1,
+        "nVotos": 2,
+        "nPorcentajeVotosValidos": 1.047,
+        "nPorcentajeVotosEmitidos": 0.901,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 94,
+        "nPosicion": 17,
+        "cCodigo": "00000094",
+        "descripcion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+        "estado": 1,
+        "nVotos": 1,
+        "nPorcentajeVotosValidos": 0.524,
+        "nPorcentajeVotosEmitidos": 0.45,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 112,
+        "nPosicion": 18,
+        "cCodigo": "00000112",
+        "descripcion": "PARTIDO APRISTA PERUANO",
+        "estado": 1,
+        "nVotos": 1,
+        "nPorcentajeVotosValidos": 0.524,
+        "nPorcentajeVotosEmitidos": 0.45,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 111,
+        "nPosicion": 2,
+        "cCodigo": "00000111",
+        "descripcion": "SALVEMOS AL PERÚ",
+        "estado": 20,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 102,
+        "nPosicion": 3,
+        "cCodigo": "00000102",
+        "descripcion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+        "estado": 1,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 117,
+        "nPosicion": 5,
+        "cCodigo": "00000117",
+        "descripcion": "PARTIDO CÍVICO OBRAS",
+        "estado": 20,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 124,
+        "nPosicion": 6,
+        "cCodigo": "00000124",
+        "descripcion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+        "estado": 20,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 107,
+        "nPosicion": 9,
+        "cCodigo": "00000107",
+        "descripcion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+        "estado": 20,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 120,
+        "nPosicion": 11,
+        "cCodigo": "00000120",
+        "descripcion": "PARTIDO PAÍS PARA TODOS",
+        "estado": 20,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 130,
+        "nPosicion": 16,
+        "cCodigo": "00000130",
+        "descripcion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+        "estado": 1,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 100,
+        "nPosicion": 19,
+        "cCodigo": "00000100",
+        "descripcion": "PODEMOS PERÚ",
+        "estado": 1,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": [
+          {
+            "cDocumentoIdentidad": "",
+            "apellidoPaterno": "",
+            "apellidoMaterno": "",
+            "nombres": ""
+          }
+        ]
+      },
+      {
+        "nAgrupacionPolitica": 135,
+        "nPosicion": 20,
+        "cCodigo": "00000135",
+        "descripcion": "ALIANZA ELECTORAL VENCEREMOS",
+        "estado": 20,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": 0,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      },
+      {
+        "nAgrupacionPolitica": 82,
+        "nPosicion": 82,
+        "cCodigo": "82",
+        "descripcion": "VOTOS IMPUGNADOS",
+        "estado": 1,
+        "nVotos": 0,
+        "nPorcentajeVotosValidos": null,
+        "nPorcentajeVotosEmitidos": 0,
+        "grafico": 1,
+        "cargo": null,
+        "sexo": null,
+        "totalCandidatos": 0,
+        "candidato": []
+      }
+    ],
+    "lineaTiempo": [
+      {
+        "codigoEstadoActa": "T",
+        "descripcionEstadoActa": "Digitalización",
+        "descripcionEstadoActaResolucion": null,
+        "fechaRegistro": "2026-10-05T08:58:44.158Z"
+      },
+      {
+        "codigoEstadoActa": "D",
+        "descripcionEstadoActa": "Digitación",
+        "descripcionEstadoActaResolucion": null,
+        "fechaRegistro": "2026-10-05T08:59:29.151Z"
+      },
+      {
+        "codigoEstadoActa": "C",
+        "descripcionEstadoActa": "Contabilizada",
+        "descripcionEstadoActaResolucion": null,
+        "fechaRegistro": "2026-10-05T09:00:19.254Z"
+      }
+    ],
+    "archivos": [
+      {
+        "dAudFechaCreacion": "2026-10-05T09:08:45.608Z",
+        "descripcion": "ACTA DE ESCRUTINIO",
+        "id": "6ac3691dd40394a57460b24c",
+        "nombre": "C62018-bb6dade0c00fa17cfae2ef209c07d2c50d6685c201a77b808fc02c4605ec44e2.pdf",
+        "tipo": 1
+      },
+      {
+        "dAudFechaCreacion": "2026-10-05T09:08:45.629Z",
+        "descripcion": "ACTA DE INSTALACIÓN Y SUFRAGIO",
+        "id": "6ac3691dd40394a57460b24e",
+        "nombre": "C62018-d8e1584dc0aa5f6e43e2a12a7d3c287c77de9eaec8eb93867d958d234451a421.pdf",
+        "tipo": 2
+      }
+    ],
+    "codigoSolucionTecnologica": 3,
+    "descripcionSolucionTecnologica": "Convencional",
+    "mostrarBtnActa": false,
+    "estadoActaResolucionReproceso": null
+  },
+  "message": "",
+  "success": true
+}

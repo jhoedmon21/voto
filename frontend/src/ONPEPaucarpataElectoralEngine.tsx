@@ -112,7 +112,7 @@ export default function ONPEPaucarpataElectoralEngine() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] text-red-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] text-[#A82B24]">
         Error: {error}
       </div>
     );
@@ -149,7 +149,7 @@ export default function ONPEPaucarpataElectoralEngine() {
       <section className="border-b border-slate-200 bg-white shadow-xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-red-50 p-3 text-[#E02020]">
+            <div className="rounded-xl bg-[#FDF3F2] p-3 text-[#E02020]">
               <Upload className="h-6 w-6" />
             </div>
             <div>
@@ -219,7 +219,7 @@ export default function ONPEPaucarpataElectoralEngine() {
                 Contabilizadas ({processed})
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-3.5 w-3.5 rounded-full bg-amber-500"></span> Observadas
+                <span className="h-3.5 w-3.5 rounded-full bg-[#FFF8E9]0"></span> Observadas
                 JEE ({observed})
               </span>
               <span className="flex items-center gap-2">
@@ -256,7 +256,7 @@ export default function ONPEPaucarpataElectoralEngine() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E02020]">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <ShieldCheck className="h-4 w-4 text-[#0E7A4A]" />
               <span>Resumen de Reconciliación de Actas (Paucarpata)</span>
             </h3>
             <span className="text-[11px] font-mono text-slate-400">
@@ -293,7 +293,7 @@ export default function ONPEPaucarpataElectoralEngine() {
               <span className="block text-[11px] font-bold uppercase text-slate-400">
                 Participación Ciudadana
               </span>
-              <span className="text-lg font-black text-emerald-600">{progressPct} %</span>
+              <span className="text-lg font-black text-[#0E7A4A]">{progressPct} %</span>
             </div>
           </div>
         </section>

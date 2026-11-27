@@ -55,7 +55,7 @@ export default function MapView({ ubigeo, alto = "100%" }: Props) {
 
   if (error) {
     return (
-      <div className="flex h-full items-center justify-center p-6 text-center text-sm font-semibold text-red-600">
+      <div className="flex h-full items-center justify-center p-6 text-center text-sm font-semibold text-[#A82B24]">
         No se pudo cargar el mapa: {error}
       </div>
     );

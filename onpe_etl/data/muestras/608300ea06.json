@@ -1,0 +1,15 @@
+{
+  "metodo": "GET",
+  "url": "https://d4ee941e9e90.32722e95.sa-east-1.token.awswaf.com/d4ee941e9e90/7ba460904f63/568f8ef53d70/inputs?client=browser",
+  "post_data": null,
+  "status": 200,
+  "content_type": "application/json",
+  "respuesta": {
+    "challenge": {
+      "input": "efa16ce8-f26a-46c6-9d99-b9bd987170d3:EAoAvEION0DKBgAA:NXkQ+NWeYiYL5LAhE8eCL1xSVEBuvweJF+7O1Q0bgIci5JCKCpL8yzjKwJpy2gCqDbJxGmbK3wPGwZ5qQlWYjj/Ug2lY9PD8VWMLy8DAJeOmF5RG4DOF7VRcePosxkPoWRxRep8CMYzSHB9TULCv6GKSVcsDZujJ+iLn/9ifFLLSJT6zziTq0pVZoyl14BxZot1a4XRuxqqvNqdKtHiDDquQbcG7eCKW5ds+JdJB3sKcB9eKIEuOz4qCVuBVabbOfnT6pH89sAGKnBdlfwAUMXgqU/YJdRJmJEh11kGsnyGUOzR3m3EYMIO+W12QA2v013sf87nqqZib0PwfUuVnGIWpn5TVGwHaatRefTLH15V/yikjkdwDxgqzs14TNQVA1AhINHIWOwXaAINMVRV/Y1nIG2ZBW4/G2D4Wvx/UDo1/JLC3LC5gtyM5XOtiu3tAdaXpC9Y8QhRg7vYdVlsskh3/KsiQaCWpB1DP60iCqHmJ3ZswjbMVs4IXAWFeoPPaR+a9fk9clzv73UAYsMSPEar09q9defa16ce8-f26a-46c6-9d99-b9bd987170d3:EAoAvEION0DKBgAA:NXkQ+NWeYiYL5LAhE8eCL1xSVEBuvweJF+7O1Q0bgIci5JCKCpL8yzjKwJpy2gCqDbJxGmbK3wPGwZ5qQlWYjj/Ug2lY9PD8VWMLy8DAJeOmF5RG4DOF7VRcePosxkPoWRxRep8CMYzSHB9TULCv6GKSVcsDZujJ+iLn/9ifFLLSJT6zziTq0pVZoyl14BxZot1a4XRuxqqvNqdKtHiDDquQbcG7eCKW5ds+JdJB3sKcB9eKIEuOz4qCVuBVabbOfnT6pH89sAGKnBdlfwAUMXgqU/YJdRJmJEh11kGsnyGUOzR3m3EYMIO+W12QA2v013sf87nqqZib0PwfUuVnGIWpn5TVGwHaatRefTLH15V/yikjkdwDxgqzs14TNQVA1AhINHIWOwXaAINMVRV/Y1nIG2ZBW4/G2D4Wvx/UDo1/JLC3LC5gtyM5XOtiu3tAdaXpC9Y8QhRg7vYdVlsskh3/KsiQaCWpB1DP60iCqHmJ3ZswjbMVs4IXAWFeoPPaR+a9fk9clzv73UAYsMSPEar09q9d",
+      "region": "sa-east-1sa-east-1"
+    },
+    "challenge_type": "ha9faaffd31b4d5ede2a2e19d2d7fd525f66fee61911511960dcbb52d3c48ce25ha9faaffd31b4d5ede2a2e19d2d7fd525f66fee61911511960dcbb52d3c48ce25",
+    "difficulty": 3
+  }
+}

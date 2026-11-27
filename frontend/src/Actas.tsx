@@ -93,7 +93,7 @@ export default function Actas() {
           className="px-6 py-3 bg-gray-100 text-gray-800 rounded-lg text-base font-medium hover:bg-gray-200 transition-all duration-200 flex items-center justify-center space-x-2 shadow-md hover:shadow-lg"
         >
           📋 Actas en revisión
-          <span className="ml-2 text-xs bg-red-100 text-red-800 rounded-full px-2 py-0.5">
+          <span className="ml-2 text-xs bg-[#FAE6E4] text-[#A82B24] rounded-full px-2 py-0.5">
             {review.length}
           </span>
         </button>
@@ -187,19 +187,19 @@ export default function Actas() {
                   <td className="px-6 py-4 text-left text-sm space-x-2">
                     <button
                       onClick={() => approve(a)}
-                      className="px-3 py-1.5 bg-red-100 text-red-800 rounded text-xs font-medium hover:bg-red-200 transition-colors"
+                      className="px-3 py-1.5 bg-[#FAE6E4] text-[#A82B24] rounded text-xs font-medium hover:bg-red-200 transition-colors"
                     >
                       Validar
                     </button>
                     <button
                       onClick={() => setSelectedActa(a)}
-                      className="px-3 py-1.5 bg-red-50 text-red-800 rounded text-xs font-medium hover:bg-red-100 transition-colors"
+                      className="px-3 py-1.5 bg-[#FDF3F2] text-[#A82B24] rounded text-xs font-medium hover:bg-[#FAE6E4] transition-colors"
                     >
                       Ver
                     </button>
                     <button
                       onClick={() => setActaToEdit(a)}
-                      className="px-3 py-1.5 bg-green-50 text-green-800 rounded text-xs font-medium hover:bg-green-100 transition-colors"
+                      className="px-3 py-1.5 bg-[#F1F8F4] text-green-800 rounded text-xs font-medium hover:bg-green-100 transition-colors"
                     >
                       Editar
                     </button>

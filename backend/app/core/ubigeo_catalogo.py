@@ -139,3 +139,104 @@ PROVINCIA_NOMBRE: dict[str, str] = {
     "ISLAY": "Islay",
     "LA UNION": "La Unión",
 }
+
+# ===========================================================================
+#  Resolucion ONPE (RENIEC) -> INEI por NOMBRE
+# ===========================================================================
+#  La ONPE publica sus actas con ``idUbigeo`` en codigo **RENIEC**, no INEI:
+#  para Quequena devuelve 40112, mientras el INEI (y este catalogo) la tiene
+#  en 040115. Los codigos NO son comparables; lo que si coincide es el
+#  ``ubigeoNivel03`` que trae la propia acta.
+#
+#  Por eso el cruce de mesas se hace por NOMBRE (PROYECTO.md: "el padron ONPE
+#  viene en RENIEC; el importador resuelve por nombre") y nunca por codigo.
+#  Intentar igualar 40112 con 040115 daria cero coincidencias y, peor, haria
+#  parecer que las mesas no existen cuando si existen.
+
+import unicodedata
+
+
+def _norm(texto: str) -> str:
+    """Mayusculas, sin tildes y sin signos: para comparar nombres."""
+    s = unicodedata.normalize("NFKD", str(texto or ""))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = s.replace("\u2019", "'")
+    return " ".join(s.upper().replace("-", " ").replace(".", " ").split())
+
+
+# Indice inverso: nombre de distrito normalizado -> ubigeo INEI.
+UBIGEO_POR_NOMBRE_DISTRITO: dict[str, str] = {}
+for _u, _p, _d in DISTRITOS:
+    UBIGEO_POR_NOMBRE_DISTRITO.setdefault(_norm(_d), _u)
+
+# Indice por (provincia, distrito), para desambiguar nombres repetidos.
+UBIGEO_POR_PROVINCIA_Y_DISTRITO: dict[tuple[str, str], str] = {}
+for _u, _p, _d in DISTRITOS:
+    UBIGEO_POR_PROVINCIA_Y_DISTRITO.setdefault((_norm(_p), _norm(_d)), _u)
+
+
+def ubigeo_inei_por_distrito(nombre_distrito: str,
+                             nombre_provincia: str | None = None) -> str | None:
+    """Nombre de distrito de la ONPE -> ubigeo INEI. ``""`` si no se reconoce.
+
+    Con provincia se desambigua (hay distritos homonimos entre provincias).
+    """
+    if nombre_provincia:
+        clave = (_norm(nombre_provincia), _norm(nombre_distrito))
+        if clave in UBIGEO_POR_PROVINCIA_Y_DISTRITO:
+            return UBIGEO_POR_PROVINCIA_Y_DISTRITO[clave]
+    return UBIGEO_POR_NOMBRE_DISTRITO.get(_norm(nombre_distrito), "")
+
+
+def ubigeo_inei_por_ubigeo_onpe(id_ubigeo_onpe, nombres=()) -> str:
+    """`idUbigeo` de la ONPE (RENIEC) -> INEI, usando los nombres del acta.
+
+    La ONPE manda ademas ``ubigeoNivel01/02/03`` (AREQUIPA / AREQUIPA /
+    QUEQUENA), que es lo unico comparable con nuestro padron. Si por lo que sea
+    no vienen, se cae a la busqueda por nombre de distrito y, en ultimo termino,
+    se devuelve "" para que el cruce NO se dé por bueno por error.
+    """
+    n1, n2, n3 = (list(nombres) + [None, None, None])[:3]
+    cod = ubigeo_inei_por_distrito(n3, n2)
+    if cod:
+        return cod
+    cod = ubigeo_inei_por_distrito(n1)
+    if cod:
+        return cod
+    # Sin nombres NO se inventa nada: los codigos RENIEC e INEI no son
+    # comparables y "arreglarlo" por aritmetica devuelve un ubigeo de 7
+    # digitos que no existe. Para el caso sin nombres esta el mapa explicito
+    # RENIEC -> INEI (`ubigeo_reniec`), construido con `ubigeos/distritos`.
+    return ""
+
+# Mapa explicito RENIEC(ONPE) -> INEI. Se llena con lo que publica la ONPE en
+# `ubigeos/distritos`: los 4 primeros digitos (departamento+provincia) SI son
+# iguales en ambos esquemas, el distrito NO. Se carga desde
+# ``onpe-scraper/data/mapa_ubigeos_reniec.json`` si existe.
+def cargar_mapa_reniec(ruta) -> dict[str, str]:
+    """Carga INEI -> RENIEC desde el JSON que deja `cargar_resumen_arequipa.py`."""
+    import json
+    from pathlib import Path as _P
+
+    try:
+        datos = json.loads(_P(ruta).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    mapa = {}
+    for k, v in (datos.get("inei_a_reniec") or {}).items():
+        if k and v:
+            mapa[str(k)] = str(v)
+    return mapa
+
+
+def resolver_ubigeo_onpe(id_ubigeo_onpe, mapa_reniec: dict[str, str] | None = None) -> str:
+    """`idUbigeo` RENIEC de la ONPE -> INEI, usando el mapa cargado."""
+    if not mapa_reniec:
+        return ""
+    cod = str(id_ubigeo_onpe or "").strip()
+    if not cod:
+        return ""
+    for v in mapa_reniec.values():
+        if str(v) == cod:
+            return next(k for k, vv in mapa_reniec.items() if vv == v)
+    return ""

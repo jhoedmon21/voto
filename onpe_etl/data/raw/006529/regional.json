@@ -1,0 +1,157 @@
+{
+ "numero_mesa": "006529",
+ "ubigeo": "040109",
+ "nivel": "regional",
+ "idEleccion": 1,
+ "idActaOnpe": 652904010901,
+ "estado": "CONTABILIZADA",
+ "electoresHabiles": 300,
+ "totalVotantes": 238,
+ "blancos": 12,
+ "nulos": 18,
+ "impugnados": 0,
+ "votos": [
+  {
+   "organizacion": "FUERZA AREQUIPEÑA",
+   "votos": 55,
+   "columna": 27
+  },
+  {
+   "organizacion": "AHORA NACIÓN - AN",
+   "votos": 27,
+   "columna": 14
+  },
+  {
+   "organizacion": "ACCIÓN POPULAR",
+   "votos": 25,
+   "columna": 6
+  },
+  {
+   "organizacion": "MOVIMIENTO REGIONAL AREQUIPA AVANCEMOS",
+   "votos": 21,
+   "columna": 25
+  },
+  {
+   "organizacion": "ALIANZA ELECTORAL VENCEREMOS",
+   "votos": 20,
+   "columna": 22
+  },
+  {
+   "organizacion": "RENOVACIÓN POPULAR PERÚ",
+   "votos": 13,
+   "columna": 9
+  },
+  {
+   "organizacion": "ALIANZA PARA EL PROGRESO",
+   "votos": 11,
+   "columna": 1
+  },
+  {
+   "organizacion": "AREQUIPA, TRADICIÓN Y FUTURO",
+   "votos": 10,
+   "columna": 26
+  },
+  {
+   "organizacion": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+   "votos": 7,
+   "columna": 19
+  },
+  {
+   "organizacion": "YO AREQUIPA",
+   "votos": 7,
+   "columna": 24
+  },
+  {
+   "organizacion": "SALVEMOS AL PERÚ",
+   "votos": 4,
+   "columna": 3
+  },
+  {
+   "organizacion": "PARTIDO APRISTA PERUANO",
+   "votos": 4,
+   "columna": 20
+  },
+  {
+   "organizacion": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
+   "votos": 2,
+   "columna": 8
+  },
+  {
+   "organizacion": "PARTIDO CÍVICO OBRAS",
+   "votos": 1,
+   "columna": 7
+  },
+  {
+   "organizacion": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
+   "votos": 1,
+   "columna": 11
+  },
+  {
+   "organizacion": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
+   "votos": 0,
+   "columna": 2
+  },
+  {
+   "organizacion": "JUNTOS POR EL PERÚ",
+   "votos": 0,
+   "columna": 4
+  },
+  {
+   "organizacion": "PARTIDO FRENTE DE LA ESPERANZA 2021",
+   "votos": 0,
+   "columna": 5
+  },
+  {
+   "organizacion": "PARTIDO POPULAR CRISTIANO - PPC",
+   "votos": 0,
+   "columna": 10
+  },
+  {
+   "organizacion": "PARTIDO POLÍTICO PERÚ PRIMERO",
+   "votos": 0,
+   "columna": 12
+  },
+  {
+   "organizacion": "BATALLA PERÚ",
+   "votos": 0,
+   "columna": 13
+  },
+  {
+   "organizacion": "PRIMERO LA GENTE - COMUNIDAD, ECOLOGÍA, LIBERTAD Y PROGRESO",
+   "votos": 0,
+   "columna": 15
+  },
+  {
+   "organizacion": "PROGRESEMOS",
+   "votos": 0,
+   "columna": 16
+  },
+  {
+   "organizacion": "PARTIDO DEL BUEN GOBIERNO",
+   "votos": 0,
+   "columna": 17
+  },
+  {
+   "organizacion": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
+   "votos": 0,
+   "columna": 18
+  },
+  {
+   "organizacion": "PODEMOS PERÚ",
+   "votos": 0,
+   "columna": 21
+  },
+  {
+   "organizacion": "PARTIDO MORADO",
+   "votos": 0,
+   "columna": 23
+  }
+ ],
+ "localVotacion": "IE 40300 MIGUEL GRAU",
+ "numeroCopia": "03",
+ "participacion": 79.333,
+ "archivos": [
+  "C62014-6f2dad3b50e19a90f05edb2d52ce959b225b031ad3b7814f7c5b958ef90a2370.pdf",
+  "C62014-0658f738d997b2c1340e6eb5079a148016a909616ad6ab07bdbfe7cf0bb60842.pdf"
+ ]
+}

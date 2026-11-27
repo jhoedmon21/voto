@@ -1,3 +1,18 @@
+# Archivos locales y secretos que no deben versionarse
+#
+# Estas reglas protegen dos cosas que sí importan aquí:
+#
+# 1. Credenciales y sesiones vivas. La base local (backend/votopaucarpata.db)
+#    guarda los hashes de contraseña y los tokens de sesión; un volcado .sql con
+#    datos de usuarios/sesiones copia lo mismo; el perfil de Chromium del
+#    crawler y su cookie aws-waf-token son la llave de una sesión abierta
+#    contra la ONPE. Nada de eso viaja en el repositorio.
+# 2. Datos personales. Fotos de DNI de personeros, reportes nominales y
+#    padrones exportados (dni/, ll/, screenshots/, tmp/). El código y los
+#    scripts que los generan sí se versionan; el contenido, no.
+#
+# Ignorar no borra: los archivos siguen en el disco.
+
 # Dependencias
 node_modules/
 venv/
@@ -13,6 +28,10 @@ __pycache__/
 *.db
 *.db.*.bak
 *.sqlite3
+backend/*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Logs
 *.log
@@ -35,35 +54,26 @@ nextjs-partidos/
 
 # Evidencia fotográfica de actas (datos de operación, no código)
 backend/storage/actas/
+backend/storage/actas_sv/
+backend/storage/personeros_dni/
 
 # Artefacto incremental de TypeScript
 tsconfig.tsbuildinfo
 
 # Backups de limpieza de actas (datos de digitacion sensibles)
 backend/backups/
+backups/limpieza_*.json
 
 # Capturas y logs de verificación del módulo de segunda vuelta
 .tmp_*.png
 .sv_*.log
 .sv_*.err
 
-# Bases de datos locales y artefactos temporales de verificación
-backend/*.db
-*.db-journal
-*.db-wal
-*.db-shm
-
-# Capturas y volcados de sesión del crawler ONPE (cookies de sesión, WAF)
-onpe-scraper/data/perfiles/
-onpe-scraper/data/perfil_*/
-onpe-scraper/data/onpe_waf/
-onpe-scraper/data/*cookies*.json
-
 # Archivos sueltos de depuración en la raíz y capturas de trabajo locales
 .tmp_*.html
 tmp-dni-*
+login_test.json
 tmp/*
-!.gitignore
 screenshots/
 
 # Documentos con datos personales (DNI, padrones y reportes nominales).
@@ -71,3 +81,12 @@ screenshots/
 dni/*.jpeg
 dni/*.pdf
 ll/
+
+# Perfiles, cookies de sesión y caché regenerable de los crawlers
+onpe-scraper/data/perfiles/
+onpe-scraper/data/perfil_*/
+onpe-scraper/data/onpe_waf/
+onpe-scraper/data/onpe/
+onpe-scraper/data/*cookies*.json
+onpe_etl/data/.waf_sesion.json
+onpe_etl/__pycache__/

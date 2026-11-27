@@ -1,14 +1,25 @@
+/* ARCHIVADO — 1.ª vuelta (ERM 4-oct-2026).
+ *
+ * Este tablero corresponde a la elección con CUATRO columnas en la cédula y 16
+ * organizaciones. Ya NO se monta en la aplicación: desde el 2026-11-12 el
+ * sistema opera sólo la segunda elección regional (`src/sv/SegundaVueltaApp`).
+ *
+ * Se conserva porque documenta el modelo anterior y porque sus componentes
+ * (actas de 4 columnas, personeros, credenciales) siguen sirviendo de
+ * referencia histórica. No agregar funcionalidad nueva aquí.
+ */
 import { useEffect, useState } from "react";
 import {
   api, logout, ROLES_CAMPO, ROLES_GESTIONAN_USUARIOS,
   ROLES_GESTORES_CAMPO, sesionGuardada,
 } from "./api";
 import {
-  BarChart3, ClipboardList, HardDrive, IdCard, LayoutDashboard, MapPin, PieChart, ShieldAlert, ShieldCheck, UserCheck, Users, Vote,
+  BarChart3, ClipboardList, FileSearch, HardDrive, IdCard, LayoutDashboard, MapPin, PieChart, ShieldAlert, ShieldCheck, UserCheck, Users, Vote,
 } from "lucide-react";
 import Actas from "./Actas";
 import ActaDetailModal from "./components/ActaDetailModal";
 import type { ActaRecord } from "./types";
+import ActasOnpeOficial from "./components/ActasOnpeOficial";
 import CoberturaPanel from "./components/CoberturaPanel";
 import Credenciales from "./components/Credenciales";
 import Dashboard from "./Dashboard";
@@ -17,6 +28,7 @@ import ChoroplethMap from "./components/ChoroplethMap";
 import MaterialShell, { type NavItem } from "./components/MaterialShell";
 import MiPanel from "./components/MiPanel";
 import PersonerosPanel from "./components/PersonerosPanel";
+import SalaOnpeOficial from "./components/SalaOnpeOficial";
 import UsuariosPanel from "./components/UsuariosPanel";
 
 type Scope = "REGIONAL" | "CONSEJERO" | "PROVINCIAL" | "DISTRITAL";
@@ -61,7 +73,7 @@ const TABS: Array<{ value: Scope; desc: string }> = [
 /* Vistas del panel. Cada una tiene su hash en la URL (#actas, #computo…) para
    compartir el enlace, que el botón atrás del navegador funcione y que recargar
    la página no devuelva siempre al panel principal. */
-const VISTAS = ["panel", "actas", "computo", "credenciales",
+const VISTAS = ["panel", "actas", "actas-onpe", "computo", "oficial", "credenciales",
   "personeros", "usuarios"] as const;
 type Vista = (typeof VISTAS)[number];
 
@@ -136,7 +148,9 @@ export default function ONPEPaucarpataDashboard() {
   const puedeVerPersoneros = ROLES_GESTORES_CAMPO.includes(miRol);
 
   const vistasPermitidas = new Set<Vista>([
-    "panel", "actas", "computo", "credenciales",
+    // "oficial" y "actas-onpe" van siempre: son datos publicados por la ONPE,
+    // no datos de campo, asi que cualquier rol autenticado puede verlos (solo lectura).
+    "panel", "actas", "actas-onpe", "computo", "oficial", "credenciales",
     ...(puedeVerPersoneros ? (["personeros"] as Vista[]) : []),
     ...(puedeGestionarUsuarios ? (["usuarios"] as Vista[]) : []),
   ]);
@@ -271,7 +285,7 @@ export default function ONPEPaucarpataDashboard() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] text-red-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA] text-[#A82B24]">
         <div className="text-center">
           <h2 className="text-2xl font-bold mb-4">Error de Conexión</h2>
           <p className="text-lg">{error}</p>
@@ -429,6 +443,11 @@ export default function ONPEPaucarpataDashboard() {
     panel: ["Panel principal", `${etiquetaAmbito} · Regionales y Municipales 2026 · ${fechaHoy()}`],
     actas: ["Gestión de Actas", "Registro, revisión y validación"],
     computo: ["Cómputo Electoral", "KPIs y resultados en vivo"],
+    // OJO: toda vista de VISTAS necesita su entrada aqui. Si falta,
+    // `TITULOS[vistaActual]` es undefined, la destructuracion de abajo lanza
+    // "undefined is not iterable" y la pantalla queda EN BLANCO.
+    oficial: ["Resultados oficiales ONPE", "Espejo de la ONPE · solo lectura"],
+    "actas-onpe": ["Actas ONPE por mesa", "Espejo oficial · ficha y validación ONPE"],
     personeros: ["Personeros en Campo", "Equipo, cobertura y check-ins"],
     usuarios: ["Gestión de Usuarios", "Alta y alcance por rol"],
     credenciales: ["Credenciales FA", "Fotochecks Fuerza Arequipeña + QR"],
@@ -444,6 +463,12 @@ export default function ONPEPaucarpataDashboard() {
           { id: "computo", etiqueta: "Cómputo", icono: <BarChart3 className="h-5 w-5" />,
             activo: vistaActual === "computo",
             onClick: () => irA("computo") },
+          { id: "oficial", etiqueta: "Oficial ONPE", icono: <BarChart3 className="h-5 w-5" />,
+            activo: vistaActual === "oficial",
+            onClick: () => irA("oficial") },
+          { id: "actas-onpe", etiqueta: "Actas ONPE", icono: <FileSearch className="h-5 w-5" />,
+            activo: vistaActual === "actas-onpe",
+            onClick: () => irA("actas-onpe") },
           { id: "credenciales", etiqueta: "Credenciales", icono: <IdCard className="h-5 w-5" />,
             activo: vistaActual === "credenciales",
             onClick: () => irA("credenciales") },
@@ -492,6 +517,18 @@ export default function ONPEPaucarpataDashboard() {
         </div>
       )}
 
+      {vista === "oficial" && (
+        <div className="rounded-2xl bg-white p-4 shadow-md sm:p-6">
+          <SalaOnpeOficial />
+        </div>
+      )}
+
+      {vista === "actas-onpe" && (
+        <div className="rounded-2xl bg-white p-4 shadow-md sm:p-6">
+          <ActasOnpeOficial />
+        </div>
+      )}
+
 
       {vista === "credenciales" && (
         <div className="rounded-2xl bg-white p-4 shadow-md sm:p-6">
@@ -510,8 +547,8 @@ export default function ONPEPaucarpataDashboard() {
         <div className="space-y-6">
           {/* ALERTAS OPERATIVAS: cada alerta clicable lleva al acta o sección */}
           {(observed > 0 || inconsistentes.length > 0 || (coberturaResumen?.rojos ?? 0) > 0) && (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5">
-              <span className="text-sm font-black uppercase tracking-wider text-amber-800">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-amber-300 bg-[#FFF8E9] px-5 py-3.5">
+              <span className="text-sm font-black uppercase tracking-wider text-[#8A5410]">
                 ⚠ Requiere atención
               </span>
               {inconsistentes.length > 0 && inconsistentes.slice(0, 3).map((i) => (
@@ -519,7 +556,7 @@ export default function ONPEPaucarpataDashboard() {
                   key={`inc-${i.acta_id}`}
                   onClick={() => abrirFicha(i.acta_id, i.numero_mesa)}
                   title="Abrir la ficha del acta"
-                  className="text-xs font-bold text-red-700 underline decoration-red-400 underline-offset-2 hover:text-red-900"
+                  className="text-xs font-bold text-[#A82B24] underline decoration-red-400 underline-offset-2 hover:text-red-900"
                 >
                   🚨 Mesa {i.numero_mesa}: {i.tipo === "EXCEDE_PADRON"
                     ? `declara ${i.total_votantes} votantes > ${i.suma_votos ? "" : ""}padrón`
@@ -527,14 +564,14 @@ export default function ONPEPaucarpataDashboard() {
                 </button>
               ))}
               {inconsistentes.length > 3 && (
-                <span className="text-[11px] font-bold text-red-700">
+                <span className="text-[11px] font-bold text-[#A82B24]">
                   …y {inconsistentes.length - 3} más
                 </span>
               )}
               {observed > 0 && (
                 <button
                   onClick={onShowActas}
-                  className="text-xs font-bold text-amber-800 underline decoration-amber-400 underline-offset-2 hover:text-amber-900"
+                  className="text-xs font-bold text-[#8A5410] underline decoration-amber-400 underline-offset-2 hover:text-amber-900"
                 >
                   {observed} acta{observed === 1 ? "" : "s"} observada{observed === 1 ? "" : "s"} por revisar →
                 </button>
@@ -542,7 +579,7 @@ export default function ONPEPaucarpataDashboard() {
               {(coberturaResumen?.rojos ?? 0) > 0 && (
                 <button
                   onClick={() => setSeccion("personeros")}
-                  className="text-xs font-bold text-amber-800 underline decoration-amber-400 underline-offset-2 hover:text-amber-900"
+                  className="text-xs font-bold text-[#8A5410] underline decoration-amber-400 underline-offset-2 hover:text-amber-900"
                 >
                   {coberturaResumen?.rojos}{" "}
                   {coberturaResumen?.rojos === 1 ? "local sin cubrir" : "locales sin cubrir"} →
@@ -560,10 +597,10 @@ export default function ONPEPaucarpataDashboard() {
               onClick={() => irA("computo")}
               title={`Desglose: ${observed} observada(s) JEE · ${porTipoAlerta.EXCEDE_PADRON ?? 0} excede padrón · ${porTipoAlerta.SIN_VOTANTES ?? 0} sin votantes · ${porTipoAlerta.DESCUADRE ?? 0} descuadre`}
               className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left shadow-xs transition hover:shadow-md active:scale-[0.99] ${
-                alertasComputo > 0 ? "border-amber-400 bg-amber-50/70" : "border-slate-200 bg-white"
+                alertasComputo > 0 ? "border-amber-400 bg-[#FFF8E9]/70" : "border-slate-200 bg-white"
               }`}
             >
-              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-xs ${alertasComputo > 0 ? "bg-amber-500" : "bg-slate-300"}`}>
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-xs ${alertasComputo > 0 ? "bg-[#FFF8E9]0" : "bg-slate-300"}`}>
                 <ShieldAlert className="h-5 w-5" />
               </span>
               <span className="min-w-0">
@@ -573,7 +610,7 @@ export default function ONPEPaucarpataDashboard() {
                 <span className="block font-mono text-xl font-black tabular-nums text-slate-900">
                   {formatVotes(alertasComputo)}
                 </span>
-                <span className="block text-[11px] font-bold leading-snug text-amber-700">
+                <span className="block text-[11px] font-bold leading-snug text-[#8A5410]">
                   {formatVotes(observed)} JEE · {inconsistentes.length} datos erróneos →
                 </span>
               </span>
@@ -584,7 +621,7 @@ export default function ONPEPaucarpataDashboard() {
               ["Contabilizadas", formatVotes(processed), `${formatVotes(observed)} observadas`,
                 <BarChart3 key="k2" className="h-5 w-5" />, "bg-emerald-600"],
               ["Observadas", formatVotes(observed), "requieren revisión",
-                <ShieldCheck key="k3" className="h-5 w-5" />, "bg-amber-500"],
+                <ShieldCheck key="k3" className="h-5 w-5" />, "bg-[#FFF8E9]0"],
               ["Avance", `${progressPct}%`, "actas sobre mesas",
                 <PieChart key="k4" className="h-5 w-5" />, "bg-red-700"],
               ["Sin cubrir", formatVotes(coberturaResumen?.rojos ?? 0), `de ${formatVotes(coberturaResumen?.total ?? 0)} locales`,
@@ -748,7 +785,7 @@ export default function ONPEPaucarpataDashboard() {
                   <PieChart className="h-4 w-4 text-[#E02020]" />
                   Consejo Regional · Resultado por Provincia
                 </h3>
-                <span className="rounded-full bg-red-50 px-3 py-1 text-[11px] font-black text-[#C41616]">
+                <span className="rounded-full bg-[#FDF3F2] px-3 py-1 text-[11px] font-black text-[#C41616]">
                   16 curules · 8 circunscripciones provinciales
                 </span>
               </div>
@@ -875,7 +912,7 @@ export default function ONPEPaucarpataDashboard() {
               <span>Primeros Lugares (Top 2 Candidatos)</span>
             </div>
             {topTwo.length === 2 && totalValidVotes > 0 && (
-              <span className="flex items-center gap-2 rounded-full border border-[#E02020]/25 bg-red-50 px-3.5 py-1.5 text-[11px] font-black text-[#C41616]">
+              <span className="flex items-center gap-2 rounded-full border border-[#E02020]/25 bg-[#FDF3F2] px-3.5 py-1.5 text-[11px] font-black text-[#C41616]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#E02020]" />
                 Brecha: +{formatVotes(brechaVotos)} votos ({brechaPp.toFixed(1)} pp) para{" "}
                 {topTwo[0].name.split(" ")[0]}
@@ -1191,7 +1228,7 @@ export default function ONPEPaucarpataDashboard() {
           {/* Acceso directo a la gestión del equipo */}
           <button
             onClick={() => irA("personeros")}
-            className="mb-6 flex w-full min-h-[64px] items-center justify-between gap-3 rounded-2xl border-2 border-[#E02020] bg-red-50 px-5 py-3 text-left transition hover:bg-red-100 active:scale-[0.99]"
+            className="mb-6 flex w-full min-h-[64px] items-center justify-between gap-3 rounded-2xl border-2 border-[#E02020] bg-[#FDF3F2] px-5 py-3 text-left transition hover:bg-[#FAE6E4] active:scale-[0.99]"
           >
             <span>
               <span className="block text-sm font-black text-[#E02020]">
@@ -1220,11 +1257,11 @@ export default function ONPEPaucarpataDashboard() {
           {/* BARRA DE ESTADO */}
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 shadow-xs">
             <span className="flex items-center gap-2 font-bold text-slate-600">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <ShieldCheck className="h-4 w-4 text-[#0E7A4A]" />
               Reconciliación de actas verificada
             </span>
             <span className="flex items-center gap-1.5 font-semibold">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#F1F8F4]0" />
               API operativa
             </span>
             <span className="hidden sm:block">

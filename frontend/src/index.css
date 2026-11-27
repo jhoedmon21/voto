@@ -1,28 +1,247 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Identidad FUERZA AREQUIPEÑA
-   Paleta oficial del partido (Estatuto art. 3): rojo, blanco y negro.
-   Base #E02020 (sol del logo), hover #C41616 y activo #A01010.
+   Identidad FUERZA AREQUIPEÑA · segunda vuelta
+   Sistema institucional: lienzo gris, paneles blancos con filete de un píxel y
+   una sola escala de esquinas. La jerarquía la hacen el tamaño tipográfico y el
+   aire, no las sombras ni los degradados. El rojo del partido queda como único
+   acento saturado —acción principal, enlaces y dato propio—; el resto del color
+   es de las fórmulas o de los tres estados (verde, ámbar, rojo).
    ========================================================================== */
 @theme {
-  /* Primario del partido (rojo sol del logo) */
-  --color-fa-500: #E02020; /* base  */
-  --color-fa-600: #C41616; /* hover */
-  --color-fa-700: #A01010; /* activo */
-  --color-fa-50: #FEF2F2;  /* fondo suave */
-  --color-fa-100: #FEE2E2; /* fondo chip */
-  /* Secundarios (negro/gris del logo) */
-  --color-fa-ink: #1A1A1A;
-  --color-fa-ink-2: #232a35;
+  /* Rojo del partido (medido sobre el logo oficial). Sólo acento. */
+  --color-fa-500: #ec2d25; /* marca, trazos y puntos */
+  --color-fa-600: #d0201a; /* relleno de la acción principal */
+  --color-fa-700: #b31a14; /* hover / activo */
+  --color-fa-800: #c21c16; /* texto rojo sobre blanco (AA) */
+  --color-fa-50: #fff3f1; /* fondo suave */
+  --color-fa-100: #fbdad5; /* fondo chip */
+
+  /* Tinta y superficies */
+  --color-fa-ink: #1d1d1f; /* titulares y texto primario */
+  --color-fa-ink-2: #424245; /* texto secundario fuerte */
+  --color-fa-ink-3: #6e6e73; /* texto secundario */
+  --color-fa-slate: #86868b; /* texto terciario y pies */
+  --color-fa-cream: #f5f5f7; /* banda gris niebla */
+  --color-fa-paper: #ffffff; /* lienzo */
+  --color-fa-paper-2: #fafafc; /* superficie elevada apenas */
+  --color-fa-line: #d6d6d6; /* filete visible */
+  --color-fa-line-soft: #e8e8ed; /* filete tenue */
+
+  /* Segunda fórmula (ámbar apagado, sólo datos) */
+  --color-fa-amber: #b26a00;
+  --color-fa-amber-ink: #8a4b0f;
+  --color-fa-amber-bright: #e0a94a;
+
+  /* Neutros: escala fría y neutra, sin el sesgo cálido del sistema anterior. */
+  --color-slate-50: #fafafc;
+  --color-slate-100: #f5f5f7;
+  --color-slate-200: #e8e8ed;
+  --color-slate-300: #d6d6d6;
+  --color-slate-400: #aeaeb2;
+  --color-slate-500: #86868b;
+  --color-slate-600: #6e6e73;
+  --color-slate-700: #48484a;
+  --color-slate-800: #333336;
+  --color-slate-900: #1d1d1f;
+  --color-slate-950: #000000;
+
+  /* Esquinas: una sola escala de cuatro pasos. Los paneles son 16 px y los
+     controles 10; nada de 24/28 sueltos, que era lo que hacía que cada pantalla
+     pareciera de un producto distinto. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+
+  /* Semántica de estado: verde/ámbar/rojo y nada más. El azul y el violeta
+     quedan fuera del sistema: cuando todo tiene color, ningún color informa. */
+  --color-fa-ok: #157f4a;
+  --color-fa-warn: #b26a00;
+  --color-fa-bad: #c21c16;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "SF Pro Text", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui,
+    sans-serif;
+  --font-mono: "SFMono-Regular", "SF Mono", ui-monospace, "Cascadia Mono",
+    "Roboto Mono", Consolas, monospace;
+  /* Se conserva para los pocos textos legales que citan el acta. Los titulares
+     ya no la usan: la galería habla en sans. */
+  --font-serif: "New York", "Palatino Linotype", Palatino, Georgia, serif;
+
+  /* Sin sombras: la separación la dan el blanco sobre la niebla y el filete. */
+  --shadow-fa: 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 
 :root {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  /* La app es clara: fija el esquema para que scrollbars, selects y controles
+     nativos no hereden el modo oscuro del sistema (Windows). */
+  color-scheme: light;
 }
 
 body {
   margin: 0;
+  background: #f6f6f7;
+  color: #1d1d1f;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Panel: la única receta de superficie de la aplicación. Blanco sobre el lienzo
+   gris, filete de un píxel, 16 px de esquina y ninguna sombra. */
+.fa-panel {
+  background: #ffffff;
+  border: 1px solid #e4e4e8;
+  border-radius: var(--radius-2xl);
+}
+
+/* Zona hundida dentro de un panel (cabecera de tabla, campo, bloque de cifra). */
+.fa-inset {
+  background: #f6f6f7;
+}
+
+/* Rótulo de dato: versalitas cortas, siempre por encima de la cifra. */
+.fa-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #86868b;
+}
+
+/* Escritorio: sin rebote elástico al llegar al final del scroll. En táctil se
+   conserva el comportamiento nativo (pull-to-refresh). */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+/* Los controles responden al primer toque: sin retardo por doble tap ni
+   destello azul ajeno a la identidad. */
+:where(a, button, [role="button"], input, select, textarea, summary) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* La cabecera es sticky (56 px): los saltos a anclas no deben quedar debajo. */
+:where([id], :target) {
+  scroll-margin-top: 5rem;
+}
+
+/* iOS hace zoom al enfocar un campo con tipografía menor a 16 px. */
+@media (max-width: 640px) {
+  :where(input, select, textarea) {
+    font-size: 16px !important;
+  }
+}
+
+/* Windows en modo oscuro pinta los <select> nativos con fondo propio. */
+select {
+  background-color: #ffffff;
+  color: #1d1d1f;
+}
+select option {
+  background-color: #ffffff;
+  color: #1d1d1f;
+}
+
+/* Títulos y párrafos sin viudas ni huérfanas en los paneles.
+ *
+ * Va dentro de @layer base a propósito: sin capa, estas reglas ganarían a las
+ * utilidades de Tailwind (lo no-capado tiene prioridad sobre cualquier @layer)
+ * y romperían `truncate` en todos los <p>, porque `text-wrap` es el shorthand
+ * de `white-space`. */
+@layer base {
+  :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+  :where(p) {
+    text-wrap: pretty;
+  }
+}
+
+::selection {
+  background: #ec2d25;
+  color: #fff;
+}
+
+/* Las acciones no son píldoras.
+ *
+ * En este producto la píldora significa estado —«Activo», «Lidera», «Observada»—
+ * y por eso los controles que se pulsan (botones, filtros, campos) van con la
+ * esquina de 10 px. La regla va sin capa a propósito: así gana a la utilidad
+ * `rounded-full` que quedó escrita en los componentes antiguos, sin tener que
+ * reescribir doscientos className. Para volver a una píldora pulsable, añadir
+ * `data-pildora` al elemento. */
+button.rounded-full,
+input.rounded-full,
+select.rounded-full {
+  border-radius: var(--radius-lg);
+}
+[data-pildora] {
+  border-radius: 9999px !important;
+}
+
+/* Las cifras electorales no deben “bailar” al actualizarse cada minuto. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Titular de galería: sans apretada, casi compacta, nunca promocional. */
+.fa-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.05;
+  font-feature-settings: "ss01";
+}
+
+/* Antetítulo: versalitas grises, sin regla ni color de marca. */
+.fa-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #86868b;
+}
+
+/* Variante para fondos oscuros (modo pantalla). */
+.fa-kicker-claro {
+  color: #a1a1a6;
+}
+
+/* Filete tenue de galería. */
+.fa-rule {
+  border-top: 1px solid #e8e8ed;
+}
+
+/* Filete de énfasis: una sola vez por pantalla. */
+.fa-rule-fuerte {
+  border-top: 1px solid #1d1d1f;
+}
+
+/* Marcador de sección: cifra discreta que ordena sin competir. */
+.fa-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #c7c7cc;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sin textura: el sistema anterior pintaba grano sobre el riel oscuro. Se
+   mantiene la clase vacía para no tocar los componentes que la referencian. */
+.fa-grain {
+  background-image: none;
 }
 
 /* Impresión de credencial: solo el fotocheck (90x140mm), sin app. */
@@ -57,4 +276,23 @@ body {
 }
 .visor-marco {
   transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* La jornada electoral dura horas y la pantalla se mira de lejos: el foco de
+   teclado debe verse sin depender del componente. */
+:where(a, button, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid #1d1d1f;
+  outline-offset: 2px;
+}
+
+/* Respeta a quien pidió menos movimiento (accesibilidad del sistema). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -20,7 +20,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.auth import (alcance_ubigeos, es_rol_global, requerir_rol,
@@ -624,8 +624,11 @@ def resumen(tipo_eleccion: str = Query("DISTRITAL"),
     venues = db.query(Venue)
     if not es_rol_global(usuario):
         ubigeos = alcance_ubigeos(usuario)
+        # Todos los prefijos, no solo el primero: con dos distritos asignados
+        # el resumen se recortaba al primero sin avisar.
         prefijos = sorted({(u or "").rstrip("0") or u for u in ubigeos})
-        venues = venues.filter(Venue.ubigeo.like(prefijos[0] + "%")) if prefijos else venues.filter(Venue.id < 0)
+        venues = (venues.filter(or_(*[Venue.ubigeo.like(p + "%") for p in prefijos]))
+                  if prefijos else venues.filter(Venue.id < 0))
     # Foco geográfico del cómputo (clic en el mapa o filtro del tablero):
     # 6 dígitos = distrito exacto; 4 = toda la provincia.
     if ubigeo:

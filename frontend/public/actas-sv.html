@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#EC2D25" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/logo-fuerza-arequipena.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Acta de segunda vuelta — Arequipa 2026</title>
+<!--
+  Digitación del acta de la SEGUNDA ELECCIÓN REGIONAL (6-dic-2026).
+
+  Una sola columna y dos casillas: es el acta real del balotaje, no la de la
+  primera vuelta (que tenía cuatro columnas y 16 organizaciones).
+
+  Sin dependencias externas a propósito: en un local de votación sin internet
+  la página tiene que cargar igual desde el navegador. Si no hay red al
+  guardar, el acta queda en la cola local y se reenvía después.
+-->
+<style>
+  :root {
+    /* Paleta del partido, medida sobre el logo oficial:
+       rojo #EC2D25, negro #27221F y blanco. */
+    --rojo: #EC2D25;
+    --rojo-osc: #A81A15;
+    --tinta: #27221F;
+    --gris: #6B615C;
+    --linea: #E5E0DC;
+    --fondo: #F5F2F0;
+    --ok: #067647;
+    --ok-bg: #ECFDF3;
+    --alerta: #B54708;
+    --alerta-bg: #FFFAEB;
+    --mal: #B42318;
+    --mal-bg: #FEF3F2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--fondo); color: var(--tinta);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px; line-height: 1.4; padding-bottom: 96px;
+  }
+  header {
+    background: var(--rojo); color: #fff; position: sticky; top: 0; z-index: 30;
+    padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 1px 6px rgba(15, 23, 42, .18);
+  }
+  header .logo {
+    width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 2px;
+    object-fit: contain; flex: 0 0 auto;
+  }
+  header h1 { font-size: 13px; margin: 0; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
+  header p { margin: 0; font-size: 10px; color: #FFD9D9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+  header .chip-usuario {
+    margin-left: auto; font-size: 10px; background: rgba(255,255,255,.18);
+    padding: 4px 8px; border-radius: 999px; max-width: 34%; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .tarjeta {
+    background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(16,24,40,.08);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .tarjeta > h2 {
+    margin: 0; padding: 11px 14px; font-size: 12px; letter-spacing: .7px;
+    text-transform: uppercase; color: var(--rojo); border-bottom: 1px solid var(--linea);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cuerpo { padding: 14px; }
+  label { display: block; font-size: 11px; font-weight: 800; color: var(--gris);
+          text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea {
+    width: 100%; padding: 12px; border: 2px solid var(--linea); border-radius: 10px;
+    font-size: 16px; font-family: inherit; color: var(--tinta); background: #fff;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--rojo); }
+  .fila { display: flex; gap: 10px; align-items: flex-end; }
+  .fila > * { flex: 1 1 0; min-width: 0; }
+  /* Los botones llevan width:100% para usarse solos; dentro de una fila deben
+     medir su contenido, si no empujan al campo de al lado hasta hacerlo ilegible. */
+  .fila > .btn { flex: 0 0 auto; width: auto; }
+  .btn {
+    border: 0; border-radius: 11px; padding: 13px 16px; font-size: 15px; font-weight: 800;
+    font-family: inherit; cursor: pointer; width: 100%;
+  }
+  .btn-rojo { background: var(--rojo); color: #fff; }
+  .btn-rojo:active { background: var(--rojo-osc); }
+  .btn-gris { background: #E9EDF3; color: var(--tinta); }
+  .btn-borde { background: #fff; color: var(--tinta); border: 2px solid var(--linea); }
+  .btn:disabled { opacity: .45; }
+  .mini { font-size: 12px; color: var(--gris); }
+  .aviso { border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+  .aviso.demo { background: var(--alerta-bg); color: var(--alerta); border: 1px solid #FEDF89; }
+  .aviso.info { background: #F7F5F3; color: #3A332F; border: 1px solid #E5E0DC; }
+  .aviso.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #ABEFC6; }
+  .aviso.mal { background: var(--mal-bg); color: var(--mal); border: 1px solid #FECDCA; }
+  .aviso.warn { background: var(--alerta-bg); color: var(--alerta); border: 1px solid #FEDF89; }
+  .mesa-ficha { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; }
+  .mesa-ficha b { font-weight: 800; }
+  .casilla {
+    display: grid; grid-template-columns: 34px 1fr 96px; gap: 10px; align-items: center;
+    padding: 10px 0; border-bottom: 1px dashed var(--linea);
+  }
+  /* Sólo la fila de la fórmula lleva símbolo: las de blanco/nulo/impugnado
+     conservan la rejilla de tres columnas. */
+  .casilla.con-simbolo { grid-template-columns: 34px 30px 1fr 96px; }
+  .casilla:last-of-type { border-bottom: 0; }
+  .orden {
+    width: 30px; height: 30px; border-radius: 8px; color: #fff; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  /* El acta lleva el símbolo del partido, no la cara del candidato. */
+  .casilla .simbolo { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+  .casilla .simbolo img { max-width: 30px; max-height: 30px; object-fit: contain; }
+  .casilla .nombre { font-weight: 800; font-size: 13px; line-height: 1.2; }
+  .casilla .org { font-size: 11px; color: var(--gris); text-transform: uppercase; letter-spacing: .3px; }
+  .casilla input { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; padding: 10px; }
+  .resumen-linea {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; font-size: 13px; border-bottom: 1px solid var(--linea);
+  }
+  .resumen-linea:last-child { border-bottom: 0; }
+  .resumen-linea b { font-variant-numeric: tabular-nums; }
+  .marcador {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff;
+    border-top: 1px solid var(--linea); box-shadow: 0 -3px 14px rgba(16,24,40,.10);
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    display: flex; gap: 10px; align-items: center;
+  }
+  .marcador .cuadre { flex: 1; font-size: 12px; font-weight: 800; }
+  .marcador .cuadre span { display: block; font-weight: 600; color: var(--gris); font-size: 11px; }
+  .marcador .btn { width: auto; padding: 12px 16px; }
+  .oculto { display: none !important; }
+  .hallazgo {
+    font-size: 12px; padding: 8px 10px; border-radius: 8px; margin-top: 6px;
+    border-left: 4px solid var(--gris); background: #F7F5F3; color: #3A332F;
+  }
+  .hallazgo.BLOQUEANTE { border-color: var(--mal); background: var(--mal-bg); color: var(--mal); }
+  .hallazgo.ADVERTENCIA { border-color: var(--alerta); background: var(--alerta-bg); color: var(--alerta); }
+  .hallazgo.INFO { border-color: #6B615C; background: #F7F5F3; color: #3A332F; }
+  .chip-estado {
+    display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: .5px;
+    padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
+  }
+  .chip-estado.CONTABILIZADA { background: var(--ok-bg); color: var(--ok); }
+  .chip-estado.OBSERVADA { background: var(--mal-bg); color: var(--mal); }
+  .chip-estado.DIGITADA { background: #F7F5F3; color: #3A332F; }
+  .chip-estado.ENVIADA_JEE { background: var(--alerta-bg); color: var(--alerta); }
+  .chip-estado.PENDIENTE { background: #F1F5F9; color: var(--gris); }
+  .cola-item {
+    font-size: 12px; padding: 8px 10px; background: #F7F5F3; border-radius: 8px;
+    display: flex; justify-content: space-between; gap: 8px; margin-top: 6px;
+  }
+  .enlace { color: var(--rojo); font-weight: 800; text-decoration: none; }
+  a.enlace:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="/logo-fuerza-arequipena.png" alt="Fuerza Arequipeña" />
+  <div>
+    <h1>ACTA · SEGUNDA VUELTA</h1>
+    <p id="subtitulo">Gobernador y vicegobernador regional · Arequipa</p>
+  </div>
+  <span class="chip-usuario oculto" id="chip-usuario"></span>
+</header>
+
+<main>
+  <!-- Aviso de modo (demo / real) -->
+  <div class="aviso demo oculto" id="aviso-modo" style="margin-bottom:12px"></div>
+
+  <!-- 0. Acceso -->
+  <section class="tarjeta oculto" id="panel-login">
+    <h2>Ingreso del digitador</h2>
+    <div class="cuerpo">
+      <p class="mini" style="margin-top:0">
+        Use la misma cuenta del sistema. El acta queda firmada con su usuario en
+        la auditoría.
+      </p>
+      <label for="email">Correo</label>
+      <input type="email" id="email" autocomplete="username" inputmode="email" placeholder="usuario@computoarequipa.gob.pe" />
+      <label for="clave" style="margin-top:10px">Contraseña</label>
+      <input type="password" id="clave" autocomplete="current-password" placeholder="••••••••" />
+      <div id="login-error" class="aviso mal oculto" style="margin-top:10px"></div>
+      <button class="btn btn-rojo" id="btn-login" style="margin-top:12px">Ingresar</button>
+    </div>
+  </section>
+
+  <!-- 1. Mesa -->
+  <section class="tarjeta oculto" id="panel-mesa">
+    <h2>1. Mesa y local de votación</h2>
+    <div class="cuerpo">
+      <label for="mesa">Número de mesa (6 dígitos, como figura en el acta)</label>
+      <div class="fila">
+        <input type="text" id="mesa" inputmode="numeric" autocomplete="off"
+               maxlength="6" placeholder="008824" style="letter-spacing:2px;font-weight:800" />
+        <button class="btn btn-rojo" id="btn-buscar" style="flex:0 0 auto;padding:12px 18px">Buscar</button>
+      </div>
+      <div id="mesa-error" class="aviso mal oculto" style="margin-top:10px"></div>
+      <div id="mesa-ficha" class="oculto" style="margin-top:12px">
+        <div class="aviso info" style="margin-bottom:10px">
+          <div class="mesa-ficha">
+            <span>Local</span><b id="f-local">—</b>
+            <span>Distrito</span><b id="f-distrito">—</b>
+            <span>Provincia</span><b id="f-provincia">—</b>
+            <span>Electores hábiles (acta)</span><b id="f-electores">—</b>
+            <span>Estado del acta</span><b id="f-estado">—</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Cédula -->
+  <section class="tarjeta oculto" id="panel-cedula">
+    <h2>2. Votos de la cédula (una sola columna)</h2>
+    <div class="cuerpo">
+      <div id="casillas"></div>
+      <div class="casilla">
+        <span class="orden" style="background:#B8B0AA">B</span>
+        <div>
+          <div class="nombre">Votos en blanco</div>
+          <div class="org">No son votos válidos</div>
+        </div>
+        <input type="number" id="blancos" inputmode="numeric" min="0" value="0" />
+      </div>
+      <div class="casilla">
+        <span class="orden" style="background:#6B615C">N</span>
+        <div>
+          <div class="nombre">Votos nulos</div>
+          <div class="org">No son votos válidos</div>
+        </div>
+        <input type="number" id="nulos" inputmode="numeric" min="0" value="0" />
+      </div>
+      <div class="casilla">
+        <span class="orden" style="background:#3A332F">I</span>
+        <div>
+          <div class="nombre">Votos impugnados</div>
+          <div class="org">Se resuelven en el JEE</div>
+        </div>
+        <input type="number" id="impugnados" inputmode="numeric" min="0" value="0" />
+      </div>
+
+      <div style="margin-top:14px">
+        <label for="total">Total de ciudadanos que votaron (cabecera del acta)</label>
+        <div class="fila">
+          <input type="number" id="total" inputmode="numeric" min="0" value="0" />
+          <button class="btn btn-borde" id="btn-suma" style="flex:0 0 auto;padding:12px 14px">
+            Usar suma
+          </button>
+        </div>
+        <p class="mini" style="margin:6px 0 0">
+          Debe coincidir con la suma de las casillas. Si no coincide, el acta se
+          guarda como <b>OBSERVADA</b> y no suma al cómputo hasta cotejarla.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Resumen y validación -->
+  <section class="tarjeta oculto" id="panel-foto">
+    <h2>3. Foto del acta</h2>
+    <div class="cuerpo">
+      <p class="mini" style="margin-top:0">
+        Es la evidencia del registro y <b>es opcional</b>: el acta se contabiliza
+        igual sin foto (regla S5), y la imagen se puede adjuntar después.
+      </p>
+      <input type="file" id="foto" accept="image/*" capture="environment"
+             style="display:none" />
+      <button class="btn btn-borde" id="btn-foto">Tomar / adjuntar foto</button>
+      <div id="foto-estado" style="margin-top:10px"></div>
+      <img id="foto-preview" class="oculto" alt="Acta fotografiada"
+           style="margin-top:10px;width:100%;max-height:260px;object-fit:contain;background:#F7F5F3;border-radius:10px;border:1px solid var(--linea)" />
+    </div>
+  </section>
+
+  <!-- 4. Resumen y validación -->
+  <section class="tarjeta oculto" id="panel-resumen">
+    <h2>4. Cuadre del acta</h2>
+    <div class="cuerpo">
+      <div class="resumen-linea"><span>Votos a las dos fórmulas (válidos)</span><b id="r-validos">0</b></div>
+      <div class="resumen-linea"><span>Blancos + nulos + impugnados</span><b id="r-novalid">0</b></div>
+      <div class="resumen-linea"><span>Suma de casillas</span><b id="r-suma">0</b></div>
+      <div class="resumen-linea"><span>Total declarado en el acta</span><b id="r-total">0</b></div>
+      <div class="resumen-linea"><span>Diferencia</span><b id="r-dif">0</b></div>
+      <div id="r-aviso" class="aviso ok" style="margin-top:10px">Cuadra con el total del acta.</div>
+
+      <div id="motivo-caja" class="oculto" style="margin-top:12px">
+        <label for="motivo">Motivo de la rectificación (obligatorio)</label>
+        <textarea id="motivo" rows="2" placeholder="Cotejo con el acta física / corrección de digitación"></textarea>
+      </div>
+
+      <div id="validacion" style="margin-top:10px"></div>
+
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-borde" id="btn-validar">Validar</button>
+        <button class="btn btn-rojo" id="btn-guardar">Registrar acta</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--tinta)">
+        <input type="checkbox" id="contabilizar" checked style="width:auto" />
+        Contabilizar ahora (si el acta cumple las reglas)
+      </label>
+      <div id="guardar-msg" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- 4. Cola offline -->
+  <section class="tarjeta oculto" id="panel-cola">
+    <h2>Actas pendientes de envío</h2>
+    <div class="cuerpo">
+      <p class="mini" style="margin-top:0">
+        Se guardaron en este teléfono porque no había red. Envíelas cuando
+        recupere señal; no se pierden al cerrar la página.
+      </p>
+      <div id="cola-lista"></div>
+      <button class="btn btn-gris" id="btn-reintentar" style="margin-top:10px">
+        Reintentar envío
+      </button>
+    </div>
+  </section>
+
+  <p class="mini" style="text-align:center;margin:16px 0 0">
+    <a class="enlace" href="/">Ir al tablero de cómputo</a>
+  </p>
+</main>
+
+<!-- Barra inferior fija con el estado del cuadre -->
+<div class="marcador oculto" id="marcador">
+  <div class="cuadre" id="m-cuadre">—<span id="m-detalle"></span></div>
+  <button class="btn btn-rojo" id="btn-guardar-2">Registrar</button>
+</div>
+
+<script>
+/* ================================================================== *
+ * Estado
+ * ================================================================== */
+const CLAVE_SESION = 'sesion_computo';       // misma sesión que el tablero
+const CLAVE_COLA = 'cola_actas_sv';          // actas sin enviar
+const API = '/api/sv';
+
+const S = {
+  sesion: null,
+  proceso: null,
+  candidatos: [],
+  mesa: null,          // ficha devuelta por GET /api/sv/actas/{mesa}
+  numeroMesa: '',
+  validacion: null,
+  imagenUrl: null,     // URL de la foto del acta (S5)
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const num = (v) => { const n = parseInt(String(v ?? '').replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : 0; };
+const fmt = (n) => Number(n || 0).toLocaleString('es-PE');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ================================================================== *
+ * Sesión
+ * ================================================================== */
+function sesionGuardada() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || 'null');
+    if (!s || !s.token) return null;
+    if (s.expira_at && new Date(s.expira_at) <= new Date()) return null;
+    return s;
+  } catch { return null; }
+}
+
+function cabeceras(extra = {}) {
+  const s = S.sesion || sesionGuardada();
+  return {
+    'Content-Type': 'application/json',
+    ...(s ? { Authorization: 'Bearer ' + s.token } : {}),
+    ...extra,
+  };
+}
+
+async function api(ruta, opciones = {}) {
+  const res = await fetch(ruta, { ...opciones, headers: cabeceras(opciones.headers || {}) });
+  if (res.status === 401) {
+    localStorage.removeItem(CLAVE_SESION);
+    S.sesion = null;
+    mostrarLogin();
+    throw new Error('Sesión expirada. Vuelva a ingresar.');
+  }
+  const texto = await res.text();
+  let datos = null;
+  try { datos = texto ? JSON.parse(texto) : null; } catch { datos = null; }
+  if (!res.ok) {
+    const detalle = datos && (datos.detail || datos.message);
+    throw new Error(typeof detalle === 'string' ? detalle : `Error ${res.status}`);
+  }
+  return datos;
+}
+
+function mostrarLogin() {
+  $('#panel-login').classList.remove('oculto');
+  ['#panel-mesa', '#panel-cedula', '#panel-resumen', '#panel-cola', '#marcador']
+    .forEach((s) => $(s).classList.add('oculto'));
+  $('#chip-usuario').classList.add('oculto');
+}
+
+function mostrarApp() {
+  $('#panel-login').classList.add('oculto');
+  $('#chip-usuario').classList.remove('oculto');
+  $('#chip-usuario').textContent =
+    `${S.sesion.usuario?.nombre_completo || S.sesion.usuario?.email || 'digitador'} · ${S.sesion.usuario?.rol || ''}`;
+  $('#panel-mesa').classList.remove('oculto');
+  $('#panel-cola').classList.remove('oculto');
+  pintarCola();
+}
+
+$('#btn-login').addEventListener('click', async () => {
+  const email = $('#email').value.trim();
+  const contrasena = $('#clave').value;
+  const caja = $('#login-error');
+  caja.classList.add('oculto');
+  if (!email || !contrasena) {
+    caja.textContent = 'Ingrese correo y contraseña.';
+    caja.classList.remove('oculto');
+    return;
+  }
+  $('#btn-login').disabled = true;
+  try {
+    const datos = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, contrasena }),
+    });
+    localStorage.setItem(CLAVE_SESION, JSON.stringify(datos));
+    S.sesion = datos;
+    await arrancar();
+  } catch (e) {
+    caja.textContent = e.message;
+    caja.classList.remove('oculto');
+  } finally {
+    $('#btn-login').disabled = false;
+  }
+});
+
+$('#clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btn-login').click(); });
+
+/* ================================================================== *
+ * Arranque: proceso + candidatos
+ * ================================================================== */
+async function arrancar() {
+  try {
+    const datos = await api(`${API}/proceso`);
+    S.proceso = datos.proceso;
+    S.candidatos = (datos.candidatos || []).slice().sort((a, b) => a.orden_cedula - b.orden_cedula);
+    if (S.candidatos.length !== 2) {
+      alert(`Este proceso tiene ${S.candidatos.length} fórmulas. La cédula del balotaje debe tener exactamente dos.`);
+    }
+    const modo = (S.proceso?.modo || '').toUpperCase();
+    const aviso = $('#aviso-modo');
+    if (modo === 'DEMO') {
+      aviso.className = 'aviso demo';
+      aviso.textContent = 'MODO DEMO · Los votos que registre son de prueba sobre el padrón real. No son resultados oficiales.';
+      aviso.classList.remove('oculto');
+    } else {
+      aviso.classList.add('oculto');
+    }
+    $('#subtitulo').textContent = S.proceso?.nombre || 'Gobernador y vicegobernador regional';
+    pintarCasillas();
+    mostrarApp();
+    // Si el tablero ya cargó una mesa, se reutiliza el número.
+    const ultima = localStorage.getItem('ultima_mesa_sv');
+    if (ultima) { $('#mesa').value = ultima; }
+  } catch (e) {
+    alert('No se pudo cargar el proceso de segunda vuelta: ' + e.message);
+  }
+}
+
+function pintarCasillas() {
+  const cont = $('#casillas');
+  cont.innerHTML = S.candidatos.map((c, i) => `
+    <div class="casilla${c.symbol ? ' con-simbolo' : ''}">
+      <span class="orden" style="background:${esc(c.color || '#3A332F')}">${c.orden_cedula ?? i + 1}</span>
+      ${c.symbol ? `<span class="simbolo"><img src="${esc(c.symbol)}" alt="" onerror="this.style.display='none'"></span>` : ''}
+      <div>
+        <div class="nombre">${esc(c.nombre)}</div>
+        <div class="org">${esc(c.organizacion)}</div>
+      </div>
+      <input type="number" class="voto" data-id="${c.id}" inputmode="numeric" min="0" value="0" />
+    </div>`).join('');
+  cont.querySelectorAll('input.voto').forEach((inp) => {
+    inp.addEventListener('input', recalcular);
+  });
+}
+
+/* ================================================================== *
+ * Mesa
+ * ================================================================== */
+async function buscarMesa() {
+  const numero = $('#mesa').value.replace(/\D/g, '').slice(0, 6);
+  const err = $('#mesa-error');
+  err.classList.add('oculto');
+  if (numero.length !== 6) {
+    err.textContent = 'El número de mesa tiene 6 dígitos.';
+    err.classList.remove('oculto');
+    return;
+  }
+  $('#btn-buscar').disabled = true;
+  try {
+    const ficha = await api(`${API}/actas/${numero}`);
+    S.mesa = ficha;
+    S.numeroMesa = numero;
+    localStorage.setItem('ultima_mesa_sv', numero);
+    $('#f-local').textContent = ficha.local || '—';
+    $('#f-distrito').textContent = ficha.distrito || '—';
+    $('#f-provincia').textContent = ficha.provincia || '—';
+    $('#f-electores').textContent = ficha.electores_habiles
+      ? fmt(ficha.electores_habiles) : '—';
+    $('#f-estado').innerHTML = chipEstado(ficha.estado);
+    $('#mesa-ficha').classList.remove('oculto');
+    precargar(ficha);
+    $('#panel-cedula').classList.remove('oculto');
+    $('#panel-foto').classList.remove('oculto');
+    $('#panel-resumen').classList.remove('oculto');
+    $('#marcador').classList.remove('oculto');
+    recalcular();
+    $('#blancos').focus();
+    $('#panel-cedula').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove('oculto');
+    $('#mesa-ficha').classList.add('oculto');
+  } finally {
+    $('#btn-buscar').disabled = false;
+  }
+}
+
+function chipEstado(estado) {
+  const e = String(estado || 'PENDIENTE').toUpperCase();
+  return `<span class="chip-estado ${esc(e)}">${esc(e.replace('_', ' '))}</span>`;
+}
+
+function precargar(ficha) {
+  $$('input.voto').forEach((i) => { i.value = 0; });
+  $('#blancos').value = 0; $('#nulos').value = 0; $('#impugnados').value = 0;
+  $('#total').value = 0;
+  $('#validacion').innerHTML = '';
+  $('#guardar-msg').innerHTML = '';
+  $('#foto-estado').innerHTML = '';
+  $('#foto-preview').classList.add('oculto');
+  $('#foto-preview').removeAttribute('src');
+  S.imagenUrl = ficha.imagen_url || null;
+  if (S.imagenUrl) {
+    const img = $('#foto-preview');
+    img.src = S.imagenUrl;
+    img.classList.remove('oculto');
+    $('#foto-estado').innerHTML = '<div class="aviso ok">Esta mesa ya tiene foto de acta adjunta.</div>';
+  }
+  const votos = ficha.votos || [];
+  votos.forEach((v) => {
+    const inp = $(`input.voto[data-id="${v.candidato_id}"]`);
+    if (inp) inp.value = v.votos;
+  });
+  $('#blancos').value = ficha.blancos || 0;
+  $('#nulos').value = ficha.nulos || 0;
+  $('#impugnados').value = ficha.impugnados || 0;
+  $('#total').value = ficha.total_votantes || 0;
+
+  // Rectificar un acta ya contabilizada exige motivo y rol global.
+  const contabilizada = String(ficha.estado || '').toUpperCase() === 'CONTABILIZADA';
+  $('#motivo-caja').classList.toggle('oculto', !contabilizada);
+  if (contabilizada) {
+    $('#validacion').innerHTML =
+      '<div class="aviso warn">Esta mesa ya tiene un acta CONTABILIZADA. Al guardar se ' +
+      'rectifica: exige rol SUPER_ADMIN o DIGITADOR_GLOBAL y queda en la auditoría.</div>';
+  }
+  if (votos.length) {
+    $('#guardar-msg').innerHTML =
+      '<div class="aviso info">Se cargaron los votos ya registrados para esta mesa. ' +
+      'Corrija sólo si el papel dice otra cosa.</div>';
+  }
+}
+
+/* ================================================================== *
+ * Cálculo en vivo
+ * ================================================================== */
+function leer() {
+  const votos = {};
+  $$('input.voto').forEach((i) => { votos[i.dataset.id] = num(i.value); });
+  return {
+    votos,
+    blancos: num($('#blancos').value),
+    nulos: num($('#nulos').value),
+    impugnados: num($('#impugnados').value),
+    total: num($('#total').value),
+  };
+}
+
+function recalcular() {
+  if (!S.mesa) return;
+  const d = leer();
+  const validos = Object.values(d.votos).reduce((a, b) => a + b, 0);
+  const novalid = d.blancos + d.nulos + d.impugnados;
+  const suma = validos + novalid;
+  const dif = d.total - suma;
+
+  $('#r-validos').textContent = fmt(validos);
+  $('#r-novalid').textContent = fmt(novalid);
+  $('#r-suma').textContent = fmt(suma);
+  $('#r-total').textContent = fmt(d.total);
+  $('#r-dif').textContent = (dif > 0 ? '+' : '') + fmt(dif);
+
+  const caja = $('#r-aviso');
+  if (suma === 0 && d.total === 0) {
+    caja.className = 'aviso info';
+    caja.textContent = 'Aún no hay votos digitados.';
+  } else if (dif === 0) {
+    caja.className = 'aviso ok';
+    caja.textContent = 'Cuadra con el total del acta.';
+  } else {
+    caja.className = 'aviso mal';
+    caja.textContent = `No cuadra: faltan o sobran ${Math.abs(dif)} votos. El acta quedará OBSERVADA y no sumará al cómputo.`;
+  }
+
+  const cuadre = $('#m-cuadre');
+  if (suma === 0 && d.total === 0) {
+    cuadre.innerHTML = 'Sin digitar<span id="m-detalle">empiece por los votos de cada casilla</span>';
+  } else if (dif === 0) {
+    cuadre.innerHTML = `CUADRA<span id="m-detalle">${fmt(suma)} votos</span>`;
+    cuadre.style.color = 'var(--ok)';
+  } else {
+    cuadre.innerHTML = `DESCUADRE ${dif > 0 ? '+' : ''}${fmt(dif)}<span id="m-detalle">suma ${fmt(suma)} vs total ${fmt(d.total)}</span>`;
+    cuadre.style.color = 'var(--mal)';
+  }
+}
+
+['#blancos', '#nulos', '#impugnados', '#total'].forEach((sel) => {
+  $(sel).addEventListener('input', recalcular);
+});
+
+$('#btn-suma').addEventListener('click', () => {
+  const d = leer();
+  $('#total').value = Object.values(d.votos).reduce((a, b) => a + b, 0) + d.blancos + d.nulos + d.impugnados;
+  recalcular();
+});
+
+/* ================================================================== *
+ * Foto del acta (regla S5, opcional)
+ * ================================================================== */
+$('#btn-foto').addEventListener('click', () => $('#foto').click());
+$('#foto').addEventListener('change', subirFoto);
+
+async function subirFoto() {
+  const archivo = $('#foto').files[0];
+  if (!archivo || !S.numeroMesa) return;
+  const caja = $('#foto-estado');
+  caja.innerHTML = '<div class="aviso info">Subiendo la foto del acta…</div>';
+  $('#btn-foto').disabled = true;
+  try {
+    const s = S.sesion || sesionGuardada();
+    const fd = new FormData();
+    fd.append('file', archivo);
+    const res = await fetch(`${API}/actas/${S.numeroMesa}/foto`, {
+      method: 'POST',
+      headers: s ? { Authorization: 'Bearer ' + s.token } : {},
+      body: fd,
+    });
+    const datos = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((datos && datos.detail) || `Error ${res.status}`);
+    S.imagenUrl = datos.imagen_url;
+    const img = $('#foto-preview');
+    img.src = datos.imagen_url;
+    img.classList.remove('oculto');
+    caja.innerHTML = `<div class="aviso ok">Foto adjuntada (${Math.round((datos.bytes || 0) / 1024)} KB).</div>`;
+  } catch (e) {
+    S.imagenUrl = null;
+    caja.innerHTML = `<div class="aviso mal">No se pudo subir la foto: ${esc(e.message)}</div>`;
+  } finally {
+    $('#btn-foto').disabled = false;
+  }
+}
+
+/* ================================================================== *
+ * Validar y guardar
+ * ================================================================== */
+function cuerpoActa() {
+  const d = leer();
+  return {
+    numero_mesa: S.numeroMesa,
+    votos: d.votos,
+    blancos: d.blancos,
+    nulos: d.nulos,
+    impugnados: d.impugnados,
+    total_votantes: d.total,
+    imagen_url: S.imagenUrl,
+    motivo: $('#motivo').value.trim() || null,
+  };
+}
+
+function pintarHallazgos(validacion) {
+  const cont = $('#validacion');
+  const lista = validacion.hallazgos || [];
+  if (!lista.length) {
+    cont.innerHTML = '<div class="aviso ok">Sin observaciones: el acta cumple las reglas S0–S9.</div>';
+    return;
+  }
+  cont.innerHTML = lista.map((h) => `
+    <div class="hallazgo ${esc(h.severidad)}">
+      <b>${esc(h.regla)}</b> · ${esc(h.mensaje)}
+    </div>`).join('');
+}
+
+$('#btn-validar').addEventListener('click', async () => {
+  if (!S.mesa) return;
+  const btn = $('#btn-validar');
+  btn.disabled = true;
+  try {
+    const r = await api(`${API}/actas/validar`, {
+      method: 'POST',
+      body: JSON.stringify({ ...cuerpoActa(), contabilizar: $('#contabilizar').checked }),
+    });
+    S.validacion = r;
+    pintarHallazgos(r);
+    $('#guardar-msg').innerHTML = r.puede_contabilizar
+      ? '<div class="aviso ok">El acta puede contabilizarse.</div>'
+      : '<div class="aviso mal">El acta se guardará, pero NO sumará al cómputo con el estado actual.</div>';
+  } catch (e) {
+    $('#validacion').innerHTML = `<div class="aviso mal">${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function guardar() {
+  if (!S.mesa) return;
+  const d = leer();
+  if (Object.values(d.votos).every((v) => v === 0) && d.blancos === 0 && d.nulos === 0 && d.impugnados === 0) {
+    $('#guardar-msg').innerHTML = '<div class="aviso mal">El acta está en ceros. Digite los totales del papel.</div>';
+    return;
+  }
+  const cuerpo = { ...cuerpoActa(), contabilizar: $('#contabilizar').checked };
+  if (!cuerpo.imagen_url) {
+    const seguir = confirm(
+      'El acta no tiene foto adjunta.\n\n' +
+      'La foto es opcional: el acta se guarda y se contabiliza igual (regla S5).\n' +
+      'Conviene adjuntarla más tarde como evidencia.\n\n' +
+      '¿Guardar sin foto?'
+    );
+    if (!seguir) return;
+  }
+  ['#btn-guardar', '#btn-guardar-2'].forEach((s) => { $(s).disabled = true; });
+  try {
+    const r = await api(`${API}/actas`, { method: 'POST', body: JSON.stringify(cuerpo) });
+    const estado = r.acta?.estado || '—';
+    $('#guardar-msg').innerHTML = `
+      <div class="aviso ${estado === 'CONTABILIZADA' ? 'ok' : 'warn'}">
+        Acta ${esc(S.numeroMesa)} guardada como <b>${esc(estado.replace('_', ' '))}</b>.
+        ${r.contabilizada ? 'Ya suma al cómputo.' : 'No suma al cómputo todavía.'}
+      </div>`;
+    if (r.validacion) pintarHallazgos(r.validacion);
+    S.mesa = { ...S.mesa, estado, votos: Object.entries(cuerpo.votos).map(([id, n]) => ({ candidato_id: Number(id), votos: n })) };
+    $('#f-estado').innerHTML = chipEstado(estado);
+    $('#total').value = cuerpo.total_votantes;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    // Sin red: el acta no se pierde, queda en la cola del teléfono.
+    const esRed = /Failed to fetch|NetworkError|load failed/i.test(e.message);
+    if (esRed) {
+      enCola(cuerpo);
+      $('#guardar-msg').innerHTML =
+        '<div class="aviso warn">Sin conexión: el acta quedó guardada en este teléfono. ' +
+        'Envíela cuando recupere señal (sección “Actas pendientes de envío”).</div>';
+    } else {
+      $('#guardar-msg').innerHTML = `<div class="aviso mal">${esc(e.message)}</div>`;
+    }
+  } finally {
+    ['#btn-guardar', '#btn-guardar-2'].forEach((s) => { $(s).disabled = false; });
+  }
+}
+
+$('#btn-guardar').addEventListener('click', guardar);
+$('#btn-guardar-2').addEventListener('click', guardar);
+$('#btn-buscar').addEventListener('click', buscarMesa);
+$('#mesa').addEventListener('keydown', (e) => { if (e.key === 'Enter') buscarMesa(); });
+$('#mesa').addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+});
+
+/* ================================================================== *
+ * Cola offline
+ * ================================================================== */
+function leerCola() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_COLA) || '[]'); } catch { return []; }
+}
+function escribirCola(c) { localStorage.setItem(CLAVE_COLA, JSON.stringify(c)); }
+
+function enCola(cuerpo) {
+  const cola = leerCola().filter((x) => x.numero_mesa !== cuerpo.numero_mesa);
+  cola.push({ ...cuerpo, guardado_en: new Date().toISOString() });
+  escribirCola(cola);
+  pintarCola();
+}
+
+function pintarCola() {
+  const cola = leerCola();
+  const panel = $('#panel-cola');
+  if (!cola.length) { panel.classList.add('oculto'); return; }
+  panel.classList.remove('oculto');
+  $('#cola-lista').innerHTML = cola.map((c) => `
+    <div class="cola-item">
+      <span><b>Mesa ${esc(c.numero_mesa)}</b> · ${fmt(c.total_votantes)} votos</span>
+      <span class="mini">${esc((c.guardado_en || '').slice(11, 16))}</span>
+    </div>`).join('');
+}
+
+$('#btn-reintentar').addEventListener('click', async () => {
+  const btn = $('#btn-reintentar');
+  btn.disabled = true;
+  let enviadas = 0;
+  const pendientes = [];
+  for (const cuerpo of leerCola()) {
+    try {
+      await api(`${API}/actas`, { method: 'POST', body: JSON.stringify(cuerpo) });
+      enviadas += 1;
+    } catch (e) {
+      pendientes.push(cuerpo);
+    }
+  }
+  escribirCola(pendientes);
+  pintarCola();
+  btn.disabled = false;
+  alert(`${enviadas} acta(s) enviada(s). ${pendientes.length} pendiente(s).`);
+});
+
+/* ================================================================== *
+ * Inicio
+ * ================================================================== */
+S.sesion = sesionGuardada();
+if (S.sesion) {
+  arrancar();
+} else {
+  mostrarLogin();
+  $('#email').focus();
+}
+</script>
+</body>
+</html>

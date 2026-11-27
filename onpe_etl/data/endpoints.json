@@ -1,0 +1,10 @@
+{
+  "otros": {
+    "metodo": "GET",
+    "url_patron": "https://d4ee941e9e90.32722e95.sa-east-1.token.awswaf.com/d4ee941e9e90/7ba460904f63/{id}f8ef53d70/inputs?client",
+    "ejemplo_url": "https://d4ee941e9e90.32722e95.sa-east-1.token.awswaf.com/d4ee941e9e90/7ba460904f63/568f8ef53d70/inputs?client=browser",
+    "ejemplo_post_data": null,
+    "peticiones_capturadas": 15,
+    "_nota": "Borrador autogenerado. Ajusta los {placeholders} ({mesa}, {ubigeo}, {nivel}) según data/muestras/."
+  }
+}

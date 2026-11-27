@@ -1,0 +1,8 @@
+{
+  "metodo": "POST",
+  "url": "https://analytics.google.com/g/collect?v=2&tid=G-7X9XC2V582&gtm=45je6a72h2v9246020646z89245986433za20gzb9245986433zd9245986433xf1&_p=1791485075960&gcd=13l3l3l3l1l1&npa=0&dma=0&ecid=13749857&_eu=AAAAAGQ&cid=559505165.1791484620&ec_mode=a&frm=0&pscdl=noapi&rcb=8&sr=1536x864&ul=en-us&gaf=2&_s=1&tag_exp=115938465~115938469~118897920~118897930~120213116~120385423~120469145~120469153~121046263~121046271~121246026~121246034&sid=1791484620&sct=1&seg=1&dl=https%3A%2F%2Fresultadoelectoral.onpe.gob.pe%2Fmain%2Factas&dt=ONPE%20-%20PRESENTACI%C3%93N%20DE%20RESULTADOS&en=page_view&tfd=699",
+  "post_data": null,
+  "status": 204,
+  "content_type": "text/plain",
+  "respuesta": null
+}

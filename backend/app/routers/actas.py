@@ -19,6 +19,7 @@ from app.core.schemas import (ActaParseResult, ActaUpdate, ActaUpdatePayload,
 from app.core.ubigeo import candidatos_del_ambito, ubigeo_de_nivel
 from app.core.ubigeo_catalogo import UBIGEO_DISTRITO, UBIGEO_PROVINCIA
 from app.services.acta_validator import ColumnaActa, validar_acta
+from app.services.padron_onpe import detalle_error, obtener_o_crear_mesa
 from app.services.processor import (CLAVE_A_NIVEL, NIVELES_ACTA,
                                     asignar_pie_acta, ensure_seed_data,
                                     obtener_metadata, save_acta,
@@ -296,18 +297,15 @@ def _verificar_venue_en_alcance(db: Session, usuario: Usuario, venue_id: int | N
     """Aplica el alcance territorial al venue del acta cuando aplica.
 
     El rol global (DIGITADOR_GLOBAL / SUPER_ADMIN) omite el scope geográfico.
+    Delega en ``validar_alcance_venue`` para no tener una tercera definición de
+    "alcance": aquí se comparaba el ubigeo por igualdad exacta, así que un
+    COORD_PROVINCIAL con alcance ``040100`` no podía abrir ninguna acta de
+    ``040112`` —las veía en /review pero recibía 403 al abrirlas—, y un
+    PERSONERO podía leer actas de todo su distrito en vez de solo las suyas.
     """
     if venue_id is None or es_rol_global(usuario):
         return
-    ubigeos = alcance_ubigeos(usuario)
-    if not ubigeos:
-        raise HTTPException(status_code=403, detail="Rol territorial sin alcance asignado")
-    venue = db.query(Venue).filter(Venue.id == venue_id).first()
-    if venue is not None and (venue.ubigeo or "") not in ubigeos:
-        raise HTTPException(
-            status_code=403,
-            detail=f"El local '{venue.name}' está fuera de tu alcance territorial",
-        )
+    validar_alcance_venue(db, usuario, venue_id)
 
 
 def _upsert_metadata(db: Session, table_id: int, **fields) -> ActaMetadata:
@@ -344,9 +342,18 @@ async def _save_upload(file: UploadFile) -> Path:
     return tmp_path
 
 
-def _parse_and_store(db: Session, tmp_path: Path) -> tuple[ActaParseResult, Table]:
-    """Run OCR on a local image, store it and persist the acta."""
+def _parse_and_store(db: Session, tmp_path: Path,
+                     usuario: Usuario) -> tuple[ActaParseResult, Table]:
+    """Run OCR on a local image, store it and persist the acta.
+
+    El alcance se comprueba ANTES de subir la imagen y de guardar el acta: si
+    el local está fuera del ámbito del usuario no debe quedar nada escrito.
+    """
     result = parse_acta(str(tmp_path))
+    table, estado = obtener_o_crear_mesa(db, result.numero_mesa)
+    if table is None:
+        raise ValueError(detalle_error(estado, result.numero_mesa))
+    validar_alcance_venue(db, usuario, table.venue_id)
     image_url = storage_service.upload(str(tmp_path))
     table = save_acta(db, result, image_url)
     return result, table
@@ -371,12 +378,21 @@ async def process_acta(file: UploadFile = File(...), db: Session = Depends(get_d
             tmp_path = procesar_acta(tmp_path)[0]
         except Exception:  # noqa: BLE001 — formato exótico/corrupta: respaldo
             logger.warning("Foto sin procesar (se guarda original): %s", file.filename)
-        result, table = _parse_and_store(db, tmp_path)
+        result, table = _parse_and_store(db, tmp_path, usuario)
         _verificar_venue_en_alcance(db, usuario, table.venue_id)
         payload = _serialize_acta(db, table)
         payload["ocr_confidence"] = result.ocr_confidence
         return payload
+    except HTTPException:
+        # Un 403/409 de alcance o de padrón no es un fallo interno: se propaga
+        # tal cual. Antes el `except Exception` lo convertía en 500.
+        db.rollback()
+        raise
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as e:  # noqa: BLE001
+        db.rollback()
         logger.error("Acta processing failed: %s", e)
         raise HTTPException(status_code=500, detail=str(e))
     finally:
@@ -423,6 +439,7 @@ def validar_acta_endpoint(payload: ActaValidacionIn, db: Session = Depends(get_d
     """
     from app.core.ubigeo import nivel_desde_tipo as _nivel_desde_tipo
     clave = _nivel_desde_tipo(payload.tipo_eleccion) or ""
+    tope_padron = None
     if payload.numero_mesa:
         tabla = db.query(Table).filter(Table.numero_mesa == payload.numero_mesa).first()
         if tabla is None:
@@ -431,6 +448,9 @@ def validar_acta_endpoint(payload: ActaValidacionIn, db: Session = Depends(get_d
                 detail=f"Mesa {payload.numero_mesa} no está en el padrón de locales",
             )
         _verificar_venue_en_alcance(db, usuario, tabla.venue_id)
+        # El tope R2 lo fija el padrón, no el cliente: si la mesa ya lo tiene,
+        # el valor del formulario no puede subirlo.
+        tope_padron = tabla.electores_habiles
     acta_ya_registrada = _mesa_con_acta(db, payload.numero_mesa, clave)
 
     columnas = [
@@ -448,7 +468,7 @@ def validar_acta_endpoint(payload: ActaValidacionIn, db: Session = Depends(get_d
     try:
         resultado = validar_acta(
             tipo_eleccion=payload.tipo_eleccion,
-            electores_habiles=payload.electores_habiles,
+            electores_habiles=tope_padron or payload.electores_habiles or 0,
             columnas=columnas,
             foto_presente=payload.foto_presente,
             acta_ya_registrada=acta_ya_registrada,
@@ -532,7 +552,11 @@ def registrar_acta_movil(payload: ActaValidacionIn, db: Session = Depends(get_db
 
     resultado = validar_acta(
         tipo_eleccion=payload.tipo_eleccion,
-        electores_habiles=payload.electores_habiles,
+        # Tope R2: manda el padrón de la mesa. El valor del formulario solo
+        # sirve para INICIALIZAR una mesa que aún no lo tiene; una vez fijado,
+        # subirlo es potestad del editor de padrón (DIGITADOR_GLOBAL), no de
+        # quien digita. Antes el cliente imponía el tope y podía anular R2.
+        electores_habiles=table.electores_habiles or payload.electores_habiles or 0,
         columnas=columnas,
         foto_presente=payload.foto_presente,
         acta_ya_registrada=acta_ya_registrada,
@@ -560,8 +584,10 @@ def registrar_acta_movil(payload: ActaValidacionIn, db: Session = Depends(get_db
             },
         )
 
-    # El padrón digitado queda en la mesa (fija el tope R2 de la plantilla).
-    if payload.electores_habiles:
+    # Primera digitación: si la mesa todavía no tiene padrón, se toma el del
+    # formulario. Si ya lo tiene, NO se sobrescribe (solo lo cambia el editor
+    # de padrón, que exige rol global).
+    if table.electores_habiles is None and payload.electores_habiles:
         table.electores_habiles = payload.electores_habiles
     table.ocr_confidence = None  # digitación manual, sin OCR
     db.flush()
@@ -1183,18 +1209,23 @@ async def create_acta(payload: ActaUpdate, db: Session = Depends(get_db),
     """
     ensure_seed_data(db)
 
-    # We need to associate the acta with a venue. For simplicity, assign to first venue.
-    # In a real app, you might have venue info from the OCR or user selection.
-    venue = db.query(Venue).first()
-    if not venue:
-        raise HTTPException(status_code=500, detail="No venues configured")
-    venue = validar_alcance_venue(db, usuario, venue.id)
-
-    table = db.query(Table).filter(Table.numero_mesa == payload.numero_mesa).first()
+    # La mesa debe existir en el padrón. Si no está, se acepta SOLO cuando la
+    # ONPE ya la publicó (mesa nueva): se cuelga de su colegio y hereda el
+    # padrón real. Nunca se inventa una mesa ni se asigna al primer local.
+    table, estado = obtener_o_crear_mesa(db, payload.numero_mesa)
     if table is None:
-        table = Table(numero_mesa=payload.numero_mesa, venue_id=venue.id)
-        db.add(table)
-        db.flush()
+        raise HTTPException(
+            status_code=404 if estado == "sin_onpe" else 409,
+            detail=detalle_error(estado, payload.numero_mesa))
+
+    try:
+        validar_alcance_venue(db, usuario, table.venue_id)
+    except HTTPException:
+        # No dejar creada una mesa fuera del alcance de quien la intentó usar.
+        if estado == "creada":
+            db.delete(table)
+            db.flush()
+        raise
 
     table.ocr_confidence = payload.ocr_confidence
     table.image_url = payload.image_url

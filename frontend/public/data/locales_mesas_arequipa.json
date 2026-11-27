@@ -1,11 +1,11 @@
 {
   "nota": "Locales de votación y mesas OFICIALES de Arequipa, normalizados desde el archivo de la ONPE. Reemplaza a locales_mesas_demo.json.",
   "fuente": "ONPE — relación de locales de votación y mesas (ERM 2026)",
-  "generado_at": "2026-09-22T16:43:39.232186+00:00",
+  "generado_at": "2026-10-08T12:30:29.589920+00:00",
   "departamento": "Arequipa",
   "electores_por_mesa_defecto": 250,
   "total_locales": 491,
-  "total_mesas": 4194,
+  "total_mesas": 4193,
   "distritos_con_datos": 109,
   "por_ubigeo": {
     "040101": {
@@ -17,7 +17,6 @@
           "nombre": "IE JUANA CERVANTES DE BOLOGNESI",
           "direccion": "MALECON VALLECITO SN",
           "mesas": [
-            "005174",
             "005175",
             "005176",
             "005177",

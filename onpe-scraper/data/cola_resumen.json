@@ -1,0 +1,82 @@
+[
+  {
+    "clave": "ubigeos_distritos|0401",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0401"
+    },
+    "etiqueta": "mapa de distritos 0401",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0402",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0402"
+    },
+    "etiqueta": "mapa de distritos 0402",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0403",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0403"
+    },
+    "etiqueta": "mapa de distritos 0403",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0404",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0404"
+    },
+    "etiqueta": "mapa de distritos 0404",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0405",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0405"
+    },
+    "etiqueta": "mapa de distritos 0405",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0406",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0406"
+    },
+    "etiqueta": "mapa de distritos 0406",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0407",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0407"
+    },
+    "etiqueta": "mapa de distritos 0407",
+    "prioridad": 0,
+    "nivel": ""
+  },
+  {
+    "clave": "ubigeos_distritos|0408",
+    "endpoint": "distritos",
+    "params": {
+      "provincia": "0408"
+    },
+    "etiqueta": "mapa de distritos 0408",
+    "prioridad": 0,
+    "nivel": ""
+  }
+]

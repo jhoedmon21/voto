@@ -1,0 +1,9 @@
+Personaliza la Presentación de Resultados de acuerdo a tu ubicación geográfica
+
+Alcance regional
+REGIÓN
+Alcance provincial
+PROVINCIA
+Alcance distrital
+DISTRITO
+FILTRAR

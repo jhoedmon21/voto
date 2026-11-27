@@ -1,4 +1,5 @@
 """VotoPaucarpata Engine — Pydantic schemas."""
+from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
@@ -477,6 +478,149 @@ class DigitadorPadronMesaIn(BaseModel):
     numero_mesa: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
     electores_habiles: int = Field(gt=0)
     motivo: Optional[str] = Field(default=None, max_length=500)
+
+
+# ---------------------------------------------------------------------------
+# Zona ONPE — comparación contra resultados oficiales (app/routers/onpe.py)
+# ---------------------------------------------------------------------------
+
+class OnpeNivelEstado(BaseModel):
+    """Resumen por nivel (regional|provincial|distrital|consejero)."""
+
+    nivel: str
+    actas_onpe: int
+    con_mesa_local: int
+    con_validacion: int
+    coinciden: int
+    difieren: int
+    pct_coincidencia: float
+
+
+class OnpeVotoComparado(BaseModel):
+    """Un candidato/organización comparado: local vs ONPE."""
+
+    organizacion: str
+    candidato_id: Optional[int] = None
+    local: Optional[int] = None
+    onpe: Optional[int] = None
+    diferencia: Optional[int] = None
+
+
+class OnpePieComparado(BaseModel):
+    """Concepto del pie de acta comparado (votantes, blancos, nulos, impugnados, electores)."""
+
+    concepto: str
+    local: Optional[int] = None
+    onpe: Optional[int] = None
+    diferencia: Optional[int] = None
+
+
+class OnpeComparacionOut(BaseModel):
+    """Resultado de comparar nuestra acta con la del mismo (mesa, nivel) en la ONPE."""
+
+    numero_mesa: str
+    nivel: str
+    resultado: str  # COINCIDE | DIFIERE | ONPE_NO_DISPONIBLE | ONPE_OBSERVADA | LOCAL_INCOMPLETA
+    votos: list[OnpeVotoComparado] = []
+    pie: list[OnpePieComparado] = []
+    imagen_onpe: Optional[str] = None
+    onpe_validacion_id: Optional[int] = None
+
+
+class OnpeEstadoOut(BaseModel):
+    """Estado de la zona ONPE: cobertura de mesas importadas y coincidencia."""
+
+    por_nivel: list[OnpeNivelEstado]
+    mesas_con_diferencias: int
+    mesas_sin_cruce: int  # mesas ONPE sin mesa local
+    generado_at: str
+
+
+class OnpeValidarIn(BaseModel):
+    """Cuerpo opcional del POST de validación (motivo para la traza append-only)."""
+
+    motivo: Optional[str] = Field(default=None, max_length=500)
+
+
+# --- Sección "Actas ONPE": navegación del espejo oficial por mesa ----------
+
+class OnpeActaItem(BaseModel):
+    """Fila del listado de actas ONPE (una por mesa x nivel)."""
+
+    numero_mesa: str
+    nivel: str
+    estado_onpe: str
+    ubigeo: Optional[str] = None
+    distrito: Optional[str] = None
+    provincia: Optional[str] = None
+    local: Optional[str] = None          # nombre del local si la mesa cruza al padrón
+    en_padron: bool = True               # False = acta ONPE sin mesa local (no debe pasar)
+    electores_habiles: Optional[int] = None
+    total_votantes: Optional[int] = None
+    blancos: Optional[int] = None
+    nulos: Optional[int] = None
+    impugnados: Optional[int] = None
+    tiene_imagen: bool = False
+    validacion: Optional[str] = None     # última: COINCIDE|DIFIERE|...|None
+    validado_at: Optional[datetime] = None
+    validado_por: Optional[str] = None
+
+
+class OnpeActaListaOut(BaseModel):
+    """Listado paginado de la zona espejo ONPE."""
+
+    total: int
+    pagina: int
+    page_size: int
+    items: list[OnpeActaItem]
+
+
+class OnpeVotoDetalle(BaseModel):
+    """Votos por organización tal como los publica la ONPE (orden de cédula)."""
+
+    organizacion: str
+    candidato_id: Optional[int] = None   # cruce local resuelto (puede ser None)
+    candidato_nombre: Optional[str] = None
+    votos: int = 0
+
+
+class OnpeValidacionReciente(BaseModel):
+    """Entrada del historial append-only de validaciones (onpe_validaciones)."""
+
+    id: int
+    resultado: str
+    usuario_email: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+class OnpeActaDetalleOut(BaseModel):
+    """Ficha del acta ONPE con las características de nuestra acta:
+
+    cabecera (electores/votantes/blancos/nulos/impugnados) + votos por
+    organización + imagen escaneada (si la ONPE la publicó) + validaciones.
+    """
+
+    numero_mesa: str
+    nivel: str
+    estado_onpe: str
+    ubigeo: Optional[str] = None
+    distrito: Optional[str] = None
+    provincia: Optional[str] = None
+    local: Optional[str] = None
+    en_padron: bool = True
+    electores_habiles: Optional[int] = None
+    total_votantes: Optional[int] = None
+    votos_validos: Optional[int] = None  # derivado: emitidos - blancos - nulos - impugnados
+    blancos: Optional[int] = None
+    nulos: Optional[int] = None
+    impugnados: Optional[int] = None
+    participacion: Optional[float] = None
+    imagen_url: Optional[str] = None
+    fuente: Optional[str] = None
+    descargado_at: Optional[datetime] = None
+    hash_origen: Optional[str] = None
+    votos: list[OnpeVotoDetalle] = []
+    validaciones: list[OnpeValidacionReciente] = []
 
 
 class DigitadorActaRectificarIn(BaseModel):

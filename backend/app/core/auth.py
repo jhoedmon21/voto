@@ -215,13 +215,19 @@ def venues_en_alcance(db: Session, usuario: Usuario):
 
     Jerarquía de visibilidad:
       SUPER_ADMIN / DIGITADOR_GLOBAL .. todo el país (sin filtros).
-      Coordinadores ....... locales de su ámbito (prefijo de ubigeo).
+      COORD_LOCAL ......... SÓLO los locales que coordina
+      (``venues.coordinador_id``); sin local asignado no ve ninguno, no hereda
+      el distrito: su responsabilidad son sus colegios.
+      Coordinadores distritales .... locales de su ámbito (prefijo de ubigeo).
       PERSONERO/DELEGADO .. SÓLO los locales de sus mesas asignadas: no ven
       datos generales de la región ni de otras mesas.
     """
     query = db.query(Venue)
     if es_rol_global(usuario):
         return query
+    if usuario.rol == "COORD_LOCAL":
+        propios = db.query(Venue.id).filter(Venue.coordinador_id == usuario.id)
+        return query.filter(Venue.id.in_(propios))
     if usuario.rol in ("PERSONERO", "DELEGADO_MESA"):
         sub = (
             db.query(Table.venue_id)

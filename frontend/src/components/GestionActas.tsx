@@ -5,6 +5,7 @@ import type { ActaEstado, ActaRecord, DistritoOpt, LocalOpt,
 import ActaDetailModal from "./ActaDetailModal";
 import ActaEditModal from "./ActaEditModal";
 import EditarElectoresHabilesModal from "./EditarElectoresHabilesModal";
+import OnpeValidacionModal from "./OnpeValidacionModal";
 
 /* ==================================================================== *
  *  Gestión de Actas — búsqueda, filtros en cascada y KPIs en vivo.
@@ -28,6 +29,34 @@ const BADGE: Record<string, string> = {
   PENDIENTE: "bg-slate-200 text-slate-700",
   OBSERVADA: "bg-amber-100 text-amber-800",
 };
+
+/* Indicador ONPE por acta (GET /api/onpe/resultados del lote visible). */
+const ONPE_UI: Record<string, { texto: string; clase: string }> = {
+  COINCIDE: { texto: "ONPE ✓", clase: "bg-emerald-100 text-emerald-800" },
+  DIFIERE: { texto: "ONPE ✗", clase: "bg-red-100 text-red-800" },
+  ONPE_OBSERVADA: { texto: "ONPE obs.", clase: "bg-amber-100 text-amber-800" },
+  LOCAL_INCOMPLETA: { texto: "local incompleta", clase: "bg-orange-100 text-orange-800" },
+  ONPE_NO_DISPONIBLE: { texto: "sin datos ONPE", clase: "bg-slate-100 text-slate-600" },
+};
+
+function InsigniaOnpe({ estado }: { estado: string | null | undefined }) {
+  // undefined: mesa sin acta ONPE importada; null: importada pero sin validar.
+  if (estado === undefined) {
+    return <span title="Mesa sin acta ONPE importada"
+      className="ml-1.5 inline-block rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-black text-slate-500">ONPE —</span>;
+  }
+  const ui = estado ? ONPE_UI[estado] : null;
+  if (!ui) {
+    return <span title="Acta ONPE importada, aún sin validar"
+      className="ml-1.5 inline-block rounded-full bg-blue-50 px-1.5 py-0.5 text-[9px] font-black text-blue-700">ONPE ·</span>;
+  }
+  return (
+    <span title={`Validación ONPE: ${ui.texto}`}
+      className={`ml-1.5 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-black ${ui.clase}`}>
+      {ui.texto}
+    </span>
+  );
+}
 
 function pct(n: number, total: number): string {
   return total > 0 ? `${((100 * n) / total).toFixed(1)}%` : "—";
@@ -101,6 +130,11 @@ export default function GestionActas({ onCargarMesa }: {
   /* La ficha se abre con el acta (si está registrada) o sólo con la mesa
      (fila PENDIENTE): así "Ver" siempre sirve, antes y después de cargar. */
   const [detalle, setDetalle] = useState<{ acta: ActaRecord | null; mesa: string } | null>(null);
+  /* Zona ONPE: modal de validación, resultados por mesa (lote) y filtro
+     "solo actas con diferencias ONPE" (sobre la página visible). */
+  const [onpeMesa, setOnpeMesa] = useState<string | null>(null);
+  const [onpeMap, setOnpeMap] = useState<Record<string, string | null>>({});
+  const [soloDiferencias, setSoloDiferencias] = useState(false);
   const [editarActa, setEditarActa] = useState<ActaRecord | null>(null);
   /* Ventana de electores hábiles (padrón): null = cerrada, "" = vacía (el
      usuario escribe la mesa) o viene pre-cargada desde una fila. */
@@ -184,12 +218,38 @@ export default function GestionActas({ onCargarMesa }: {
     return () => clearInterval(t);
   }, [cargar, detalle, editarActa]);
 
+  /* Indicador ONPE: resultados de las mesas visibles (una llamada por página). */
+  useEffect(() => {
+    const mesas = (data?.filas ?? []).map((f) => f.numero_mesa);
+    if (mesas.length === 0) { setOnpeMap({}); return; }
+    let vivo = true;
+    api.onpeResultados(mesas)
+      .then((rs) => {
+        if (!vivo) return;
+        const m: Record<string, string | null> = {};
+        rs.forEach((r) => { m[r.numero_mesa] = r.resultado; });
+        setOnpeMap(m);
+      })
+      .catch(() => { if (vivo) setOnpeMap({}); });
+    return () => { vivo = false; };
+  }, [data]);
+
   const selProvincia = (v: string) => { setProvincia(v); setPagina(1); };
   const selDistrito = (v: string) => { setDistrito(v); setPagina(1); };
   const selLocal = (v: string) => { setLocalId(v); setPagina(1); };
   const selEstado = (v: ActaEstado) => { setEstado(v); setPagina(1); };
 
   const totales = data?.totales;
+  /* Filtro "solo actas con diferencias ONPE": se aplica sobre la página
+     visible (el paginado del backend no cambia). */
+  const filasVisibles = useMemo(() => {
+    if (!data) return [];
+    if (!soloDiferencias) return data.filas;
+    return data.filas.filter((f) => onpeMap[f.numero_mesa] === "DIFIERE");
+  }, [data, soloDiferencias, onpeMap]);
+  const nDiferen = useMemo(
+    () => (data?.filas ?? []).filter((f) => onpeMap[f.numero_mesa] === "DIFIERE").length,
+    [data, onpeMap]);
   const paginas = useMemo(() => {
     const tp = data?.total_paginas ?? 1;
     const pg = data?.pagina ?? 1;
@@ -236,6 +296,13 @@ export default function GestionActas({ onCargarMesa }: {
           Gestión de actas por territorio
         </h3>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setOnpeMesa("")}
+            title="Validar un acta contra los resultados oficiales de la ONPE"
+            className="rounded-lg border border-blue-500 bg-white px-3 py-1.5 text-xs font-black text-blue-700 hover:bg-blue-50"
+          >
+            🗳 Validar acta ONPE
+          </button>
           {esGlobal && (
             <button
               onClick={() => setPadronMesa("")}
@@ -335,6 +402,23 @@ export default function GestionActas({ onCargarMesa }: {
         </div>
       )}
 
+      {data && data.total_filas > 0 && (
+        <label className="flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600">
+          <input
+            type="checkbox"
+            checked={soloDiferencias}
+            onChange={(e) => setSoloDiferencias(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-red-600"
+          />
+          Solo actas con diferencias ONPE
+          {nDiferen > 0 && (
+            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-black text-red-800">
+              {nDiferen} en esta página
+            </span>
+          )}
+        </label>
+      )}
+
       {/* Tabla de actas */}
       {cargando && !data ? (
         <p className="py-8 text-center text-sm text-slate-500">Cargando actas…</p>
@@ -358,7 +442,7 @@ export default function GestionActas({ onCargarMesa }: {
                 </tr>
               </thead>
               <tbody>
-                {data.filas.map((f) => (
+                {filasVisibles.map((f) => (
                   <tr key={f.numero_mesa} className="border-t border-slate-100 hover:bg-slate-50">
                     <td className="px-4 py-2.5 font-mono font-black tabular-nums text-[#E02020]">
                       {f.numero_mesa}
@@ -375,6 +459,7 @@ export default function GestionActas({ onCargarMesa }: {
                         {f.estado === "REGISTRADA" ? "Registrada"
                           : f.estado === "OBSERVADA" ? "Observada" : "Pendiente"}
                       </span>
+                      <InsigniaOnpe estado={onpeMap[f.numero_mesa]} />
                     </td>
                     <td className="px-4 py-2.5 text-xs text-slate-600">{f.digitador ?? "—"}</td>
                     <td className="px-4 py-2.5 font-mono text-[11px] tabular-nums text-slate-500">
@@ -408,6 +493,11 @@ export default function GestionActas({ onCargarMesa }: {
                             )}
                           </>
                         )}
+                        <button onClick={() => setOnpeMesa(f.numero_mesa)}
+                          title="Validar el acta contra los resultados oficiales de la ONPE"
+                          className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-black text-blue-800 hover:bg-blue-100">
+                          ONPE
+                        </button>
                         {esGlobal && (
                           <button onClick={() => setPadronMesa(f.numero_mesa)}
                             title="Editar electores hábiles de la mesa (reinicia el acta)"
@@ -455,6 +545,13 @@ export default function GestionActas({ onCargarMesa }: {
         </>
       )}
 
+      {onpeMesa !== null && (
+        <OnpeValidacionModal
+          numeroMesa={onpeMesa ? onpeMesa : (data?.filas[0]?.numero_mesa ?? "")}
+          onClose={() => setOnpeMesa(null)}
+          onValidado={() => void cargar()}
+        />
+      )}
       {detalle && (
         <ActaDetailModal
           acta={detalle.acta}

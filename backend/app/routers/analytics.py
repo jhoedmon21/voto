@@ -349,14 +349,20 @@ def cobertura(db: Session = Depends(get_db), usuario: Usuario = Depends(usuario_
         if mesa_ids else []
     )
 
-    # Mesa -> cobertura: con_presente (≥1 PRESENTE) y con_asignado (≥1 activo)
+    # Mesa -> cobertura: con_presente (≥1 PRESENTE) y con_asignado (≥1 activo).
+    # Solo cuentan las asignaciones vigentes: un personero RETIRADO o
+    # INHABILITADO dejaba la mesa con entrada propia, no entraba en `criticas`
+    # y el local salía VERDE aunque nadie la cubriera.
+    ESTADOS_ACTIVOS = ("ASIGNADO", "CONFIRMADO", "PRESENTE")
     cobertura_mesa: dict[int, dict[str, bool]] = {}
     for a in asignaciones:
+        if a.estado not in ESTADOS_ACTIVOS:
+            continue
         c = cobertura_mesa.setdefault(a.mesa_id, {"con_presente": False, "con_asignado": False})
         if a.estado == "PRESENTE":
             c["con_presente"] = True
             c["con_asignado"] = True
-        elif a.estado in ("ASIGNADO", "CONFIRMADO"):
+        else:
             c["con_asignado"] = True
 
     # Agregación por local (una fila por venue, igual que la vista)
@@ -404,6 +410,8 @@ def cobertura(db: Session = Depends(get_db), usuario: Usuario = Depends(usuario_
         equipo = []
         vistos = set()
         for a in asig_por_venue.get(v.id, []):
+            if a.estado not in ESTADOS_ACTIVOS:
+                continue          # retirados/inhabilitados no son el equipo del local
             u = usuarios.get(a.usuario_id)
             if u is None or u.id in vistos:
                 continue

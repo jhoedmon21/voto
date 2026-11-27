@@ -309,6 +309,301 @@ class TestAuditoria(unittest.TestCase):
         self.assertNotEqual(sesion.token_hash, token)
 
 
+class TestGestionUsuarios(unittest.TestCase):
+    """Corregir y eliminar cuentas del sistema desde la pantalla de Usuarios.
+
+    Lo que se fija: el nombre y el teléfono se pueden corregir, nadie puede
+    borrarse a sí mismo, y una cuenta eliminada deja de servir (su token
+    muere con ella porque la sesión cuelga del usuario).
+    """
+
+    @staticmethod
+    def _auth(token: str) -> dict:
+        return {"Authorization": f"Bearer {token}"}
+
+    def _login(self, c: TestClient, email: str) -> str:
+        r = c.post("/api/auth/login", json={"email": email, "contrasena": CLAVES[email]})
+        assert r.status_code == 200, r.text
+        return r.json()["token"]
+
+    def _crear(self, c: TestClient, token: str, dni: str, email: str) -> dict:
+        r = c.post("/api/auth/usuarios", headers=self._auth(token), json={
+            "email": email, "dni": dni, "nombres": "Prueba", "apellidos": "Gestión",
+            "telefono": "959000000", "rol": "COORD_LOCAL",
+            "contrasena": "Clave.Prueba2026", "alcance_ubigeos": ["040112"],
+        })
+        self.assertIn(r.status_code, (200, 201), r.text)
+        return r.json()
+
+    def test_editar_corrige_nombre_y_telefono(self):
+        with _cliente() as c:
+            tok = self._login(c, "admin@computoarequipa.gob.pe")
+            creado = self._crear(c, tok, "48000101", "prueba.edit@computoarequipa.gob.pe")
+            r = c.patch(f"/api/auth/usuarios/{creado['id']}", headers=self._auth(tok),
+                        json={"nombres": "  Rosa Elena ", "apellidos": "Delgado Vela",
+                              "telefono": " 959111222 "})
+            self.assertEqual(r.status_code, 200, r.text)
+            cuerpo = r.json()
+            self.assertEqual(cuerpo["nombres"], "Rosa Elena")
+            self.assertEqual(cuerpo["apellidos"], "Delgado Vela")
+            self.assertEqual(cuerpo["telefono"], "959111222")
+            self.assertEqual(cuerpo["rol"], "COORD_LOCAL")   # el rol no se toca
+
+    def test_no_puede_eliminarse_a_si_mismo(self):
+        with _cliente() as c:
+            tok = self._login(c, "admin@computoarequipa.gob.pe")
+            yo = c.get("/api/auth/me", headers=self._auth(tok)).json()
+            r = c.delete(f"/api/auth/usuarios/{yo['id']}", headers=self._auth(tok))
+            self.assertEqual(r.status_code, 422, r.text)
+
+    def test_eliminar_borra_cuenta_alcance_y_sesion(self):
+        with _cliente() as c:
+            tok = self._login(c, "admin@computoarequipa.gob.pe")
+            creado = self._crear(c, tok, "48000102", "prueba.borrar@computoarequipa.gob.pe")
+
+            # La cuenta recién creada puede entrar; tras borrarla, ya no.
+            CLAVES["prueba.borrar@computoarequipa.gob.pe"] = "Clave.Prueba2026"
+            suyo = self._login(c, "prueba.borrar@computoarequipa.gob.pe")
+            self.assertEqual(
+                c.get("/api/auth/me", headers=self._auth(suyo)).status_code, 200)
+
+            r = c.delete(f"/api/auth/usuarios/{creado['id']}", headers=self._auth(tok))
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertEqual(r.json()["email"], "prueba.borrar@computoarequipa.gob.pe")
+
+            self.assertEqual(
+                c.get("/api/auth/me", headers=self._auth(suyo)).status_code, 401)
+
+            db = SessionLocal()
+            try:
+                self.assertIsNone(db.query(Usuario)
+                                  .filter(Usuario.id == creado["id"]).first())
+                self.assertEqual(
+                    db.query(UsuarioAlcance)
+                    .filter(UsuarioAlcance.usuario_id == creado["id"]).count(), 0)
+            finally:
+                db.close()
+
+    def test_un_personero_no_puede_eliminar_usuarios(self):
+        with _cliente() as c:
+            tok_admin = self._login(c, "admin@computoarequipa.gob.pe")
+            creado = self._crear(c, tok_admin, "48000103",
+                                 "prueba.ajena@computoarequipa.gob.pe")
+            tok_pers = self._login(c, "personero.paucarpata@computoarequipa.gob.pe")
+            r = c.delete(f"/api/auth/usuarios/{creado['id']}", headers=self._auth(tok_pers))
+            self.assertEqual(r.status_code, 403, r.text)
+
+
+class TestSeedIdempotente(unittest.TestCase):
+    """El seed de usuarios demo corre en cada arranque y no debe duplicar.
+
+    El personero demo es un registro sin correo (ver
+    `limpiar_credenciales_personeros`). Si el seed lo buscara sólo por correo,
+    lo daría por ausente e intentaría insertarlo otra vez: el UNIQUE del DNI
+    abortaba el arranque de la app.
+    """
+
+    def test_personero_sin_correo_no_se_duplica(self):
+        from app.services.seed_auth import asegurar_usuario_demo
+
+        db = SessionLocal()
+        try:
+            demo = db.query(Usuario).filter(Usuario.dni == "40000006").one()
+            demo.email = None            # como lo deja la limpieza de credenciales
+            db.commit()
+            antes = db.query(Usuario).count()
+
+            asegurar_usuario_demo(db)    # dos arranques seguidos
+            asegurar_usuario_demo(db)
+
+            self.assertEqual(db.query(Usuario).count(), antes)
+            self.assertEqual(
+                db.query(Usuario).filter(Usuario.dni == "40000006").count(), 1)
+        finally:
+            db.close()
+
+
+class TestCredencialesRespaldo(unittest.TestCase):
+    """Bóveda de claves: WhatsApp, Excel de contingencia y restauración.
+
+    Cubre el ciclo completo: alta con clave respaldada → credencial para el
+    WhatsApp → exportar Excel → romper y restaurar desde el mismo Excel
+    (crea la cuenta que falta, actualiza la existente, reporta filas malas).
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls._cliente = TestClient(app)
+        db = SessionLocal()
+        cls.admin = db.query(Usuario).filter(
+            Usuario.rol == "SUPER_ADMIN").first().id
+        db.close()
+
+    @staticmethod
+    def _auth(token: str) -> dict:
+        return {"Authorization": f"Bearer {token}"}
+
+    def _login(self, email: str, clave: str) -> str:
+        r = self._cliente.post("/api/auth/login", json={"email": email, "contrasena": clave})
+        assert r.status_code == 200, r.text
+        return r.json()["token"]
+
+    def test_ciclo_completo_respaldo_excel_restauracion(self):
+        c = self._cliente
+        tok = self._login("admin@computoarequipa.gob.pe", CLAVES["admin@computoarequipa.gob.pe"])
+        h = self._auth(tok)
+
+        # -- 1. Alta: la clave queda respaldada y la credencial sale ----------
+        email1 = "coord.local.chivay@computoarequipa.gob.pe"
+        clave1 = "Coord.Chivay2026"
+        r = c.post("/api/auth/usuarios", headers=h, json={
+            "email": email1, "dni": "40000401", "nombres": "Mariana",
+            "apellidos": "Ochoa", "telefono": "959111001",
+            "rol": "COORD_LOCAL", "contrasena": clave1,
+            "alcance_ubigeos": ["040107"],
+        })
+        self.assertEqual(r.status_code, 200, r.text)
+        uid1 = r.json()["id"]
+
+        r = c.get(f"/api/auth/usuarios/{uid1}/credencial", headers=h)
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["password_visible"], clave1)
+        self.assertEqual(r.json()["email"], email1)
+
+        # Restablecer actualiza el respaldo
+        clave1b = "Coord.Chivay.2027"
+        r = c.post(f"/api/auth/usuarios/{uid1}/clave", headers=h,
+                   json={"nueva_clave": clave1b})
+        self.assertEqual(r.status_code, 200)
+        r = c.get(f"/api/auth/usuarios/{uid1}/credencial", headers=h)
+        self.assertEqual(r.json()["password_visible"], clave1b)
+
+        # Cuenta sembrada (sin respaldo): 404 con el camino a seguir
+        db = SessionLocal()
+        sembrado = db.query(Usuario).filter(
+            Usuario.email == "coord.caylloma@computoarequipa.gob.pe").first().id
+        db.close()
+        r = c.get(f"/api/auth/usuarios/{sembrado}/credencial", headers=h)
+        self.assertEqual(r.status_code, 404)
+        self.assertIn("restablecé", r.json()["detail"])
+
+        # -- 2. Excel de contingencia ----------------------------------------
+        r = c.get("/api/auth/usuarios/credenciales.xlsx", headers=h)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(
+            r.headers["content-type"],
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        from io import BytesIO
+        from openpyxl import load_workbook
+        wb = load_workbook(BytesIO(r.content))
+        ws = wb["usuarios"]
+        encabezado = [celda.value for celda in ws[1]]
+        self.assertEqual(encabezado[:3], ["Email", "Contrasena", "Nombres"])
+        fila_chivay = next(fila for fila in ws.iter_rows(min_row=2, values_only=True)
+                           if fila[0] == email1)
+        self.assertEqual(fila_chivay[1], clave1b)   # la clave respaldada
+        self.assertEqual(fila_chivay[6], "COORD_LOCAL")
+        self.assertEqual(fila_chivay[7], "040107")  # alcance
+
+        # -- 3. Restaurar desde el Excel --------------------------------------
+        # Escenario "sistema cae": se borra la cuenta y se reconstruye.
+        db = SessionLocal()
+        db.query(Usuario).filter(Usuario.id == uid1).delete()
+        db.commit()
+        db.close()
+        r = c.post("/api/auth/login", json={"email": email1, "contrasena": clave1b})
+        self.assertEqual(r.status_code, 401)  # confirmado: la cuenta no existe
+
+        # Se modifica el respaldo: nueva clave, nuevo teléfono y una cuenta
+        # nueva; además una fila con rol inválido que debe salir en errores.
+        from openpyxl import Workbook
+        wb2 = Workbook()
+        ws2 = wb2.active
+        ws2.title = "usuarios"
+        ws2.append(["Email", "Contrasena", "Nombres", "Apellidos", "DNI",
+                    "Telefono", "Rol", "Alcance", "Estado"])
+        ws2.append([email1, "Coord.Restaurada2026", "Mariana", "Ochoa",
+                    "40000401", "959111999", "COORD_LOCAL", "040107", "activo"])
+        ws2.append(["coord.nuevo.taute@computoarequipa.gob.pe", "Coord.Taute2026",
+                    "Pablo", "Quispe", "40000402", "959111002",
+                    "RESPONSABLE_DISTRITAL", "040107 040113", "activo"])
+        ws2.append(["mala@computoarequipa.gob.pe", "Clave.Fuerte2026",
+                    "Mala", "Fila", "40000403", "", "ROL_INEXISTENTE", "", "activo"])
+        buffer = BytesIO()
+        wb2.save(buffer)
+        buffer.seek(0)
+
+        r = c.post("/api/auth/usuarios/importar-credenciales", headers=h,
+                   files={"archivo": ("credenciales.xlsx", buffer,
+                                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["creados"], 2, data)
+        self.assertEqual(data["actualizados"], 0)
+        self.assertEqual(len(data["errores"]), 1)
+        self.assertEqual(data["errores"][0]["fila"], 4)
+
+        # La cuenta restaurada entra con la clave del Excel y el respaldo
+        # quedó actualizado (nuevo teléfono visible en /credencial no, pero sí
+        # la clave nueva en la bóveda).
+        tok_restaurada = self._login(email1, "Coord.Restaurada2026")
+        self.assertTrue(tok_restaurada)
+        db = SessionLocal()
+        u1 = db.query(Usuario).filter(Usuario.email == email1).one()
+        self.assertEqual(u1.telefono, "959111999")
+        self.assertEqual(u1.rol, "COORD_LOCAL")
+        self.assertEqual(sorted(a.ubigeo for a in u1.alcance), ["040107"])
+        u2 = db.query(Usuario).filter(
+            Usuario.email == "coord.nuevo.taute@computoarequipa.gob.pe").one()
+        self.assertEqual(u2.rol, "RESPONSABLE_DISTRITAL")
+        self.assertEqual(sorted(a.ubigeo for a in u2.alcance), ["040107", "040113"])
+        db.close()
+        r = c.get(f"/api/auth/usuarios/{u1.id}/credencial", headers=h)
+        self.assertEqual(r.json()["password_visible"], "Coord.Restaurada2026")
+
+        # Casar por DNI cuando el email cambió (restaurar con correo nuevo)
+        from openpyxl import Workbook as WB
+        wb3 = WB()
+        ws3 = wb3.active
+        ws3.append(["Email", "Contrasena", "Nombres", "Apellidos", "DNI",
+                    "Telefono", "Rol", "Alcance", "Estado"])
+        ws3.append(["coord.chivay.nuevo@computoarequipa.gob.pe", "",
+                    "Mariana", "Ochoa", "40000401", "", "", "", ""])
+        buffer3 = BytesIO()
+        wb3.save(buffer3)
+        buffer3.seek(0)
+        r = c.post("/api/auth/usuarios/importar-credenciales", headers=h,
+                   files={"archivo": ("credenciales.xlsx", buffer3,
+                                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["actualizados"], 1)
+        db = SessionLocal()
+        u1 = db.query(Usuario).filter(Usuario.dni == "40000401").one()
+        self.assertEqual(u1.email, "coord.chivay.nuevo@computoarequipa.gob.pe")
+        db.close()
+        # Sin Contrasena, la clave NO se toca: la anterior sigue sirviendo
+        tok_misma = self._login("coord.chivay.nuevo@computoarequipa.gob.pe",
+                                "Coord.Restaurada2026")
+        self.assertTrue(tok_misma)
+
+    def test_importar_rechaza_no_admin_y_no_xlsx(self):
+        c = self._cliente
+        tok_coord = self._login("coord.arequipa@computoarequipa.gob.pe",
+                                CLAVES["coord.arequipa@computoarequipa.gob.pe"])
+        h = self._auth(tok_coord)
+        self.assertEqual(
+            c.get("/api/auth/usuarios/credenciales.xlsx", headers=h).status_code, 403)
+        self.assertEqual(
+            c.get("/api/auth/usuarios/999999/credencial", headers=h).status_code, 403)
+
+        tok_admin = self._login("admin@computoarequipa.gob.pe",
+                                CLAVES["admin@computoarequipa.gob.pe"])
+        r = c.post("/api/auth/usuarios/importar-credenciales",
+                   headers=self._auth(tok_admin),
+                   files={"archivo": ("noes.xlsx", b"no es un excel", "text/plain")})
+        self.assertEqual(r.status_code, 422)
+
+
 def main() -> int:
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()

@@ -2,6 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+/* Destino del backend para el proxy de desarrollo. Por defecto 8000 (el
+ * puerto documentado en el README); se puede apuntar a otra instancia sin
+ * tocar el código: API_TARGET=http://127.0.0.1:8010 npm run dev */
+const API_TARGET = process.env.API_TARGET || "http://127.0.0.1:8000";
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
@@ -12,11 +17,11 @@ export default defineConfig({
     allowedHosts: true,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8000",
+        target: API_TARGET,
         changeOrigin: true,
       },
       "/storage": {
-        target: "http://127.0.0.1:8000",
+        target: API_TARGET,
         changeOrigin: true,
       },
     },

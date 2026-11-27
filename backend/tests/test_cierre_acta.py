@@ -295,10 +295,20 @@ class TestFlujoRegistro(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         db = SessionLocal()
-        db.add(Venue(name="IE Cierre", sector="S1", address="Av 1",
-                     latitude=-16.4, longitude=-71.5,
-                     ubigeo=UBIGEO_LOCAL, total_tables=10))
+        venue = Venue(name="IE Cierre", sector="S1", address="Av 1",
+                      latitude=-16.4, longitude=-71.5,
+                      ubigeo=UBIGEO_LOCAL, total_tables=10)
+        db.add(venue)
         db.commit()
+        db.refresh(venue)
+        # Las mesas del flujo deben existir en el padrón: registrar un acta ya
+        # no crea mesas fantasma (solo se aceptan mesas del padrón o de la ONPE).
+        # La 100004 la crea su propia prueba con un padrón distinto (R2).
+        db.add_all([
+            Table(venue_id=venue.id, numero_mesa=f"10000{i}",
+                  electores_habiles=300)
+            for i in (1, 2, 3, 5)
+        ])
         db.add_all([
             DistrictCandidate(name="Cand A", party="Partido A",
                                ubigeo=UBIGEO_LOCAL, sort_order=1),

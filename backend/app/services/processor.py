@@ -315,16 +315,19 @@ def _upsert_table(db: Session, numero_mesa: str, image_url: str, confidence: flo
     table = db.query(Table).filter(Table.numero_mesa == numero_mesa).first()
     created = table is None
     if table is None:
-        # Attach to a venue by hashing mesa number for stable assignment
-        venue = db.query(Venue).first()
-        if venue is None:
-            raise RuntimeError("No venues in database; run ensure_seed_data first.")
-        table = Table(numero_mesa=numero_mesa, venue_id=venue.id)
-        db.add(table)
-        db.flush()
+        # Mesa nueva: solo si la ONPE la publica. Se cuelga de su colegio real
+        # (nunca del primer local de la base) y hereda el padrón de la ONPE.
+        from app.services.padron_onpe import detalle_error, obtener_o_crear_mesa
 
-    table.processed = True
+        table, estado = obtener_o_crear_mesa(db, numero_mesa)
+        if table is None:
+            raise ValueError(detalle_error(estado, numero_mesa))
+
     table.requires_review = confidence < settings.ocr_confidence_threshold
+    # Una acta observada NO puede quedar marcada como procesada: `processed`
+    # solo significa "cuenta en el cómputo". Antes se ponía True siempre y un
+    # acta en revisión entraba al conteo hasta que alguien la mirara.
+    table.processed = not table.requires_review
     table.status = "requires_review" if table.requires_review else "processed"
     table.ocr_confidence = confidence
     table.image_url = image_url

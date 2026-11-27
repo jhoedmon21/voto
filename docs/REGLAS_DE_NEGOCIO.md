@@ -1,5 +1,11 @@
 # Reglas de Negocio — Cómputo Electoral y Control de Actas (Arequipa)
 
+> **Documento histórico (primera vuelta, acta de 4 columnas).** Para el balotaje
+> del 6-dic-2026 las reglas vigentes son S0–S9 y están en
+> [`NORMAS_ONPE_SEGUNDA_VUELTA.md`](NORMAS_ONPE_SEGUNDA_VUELTA.md). La PWA de
+> este documento (`actas-movil.html`) está archivada; la vigente es
+> `frontend/public/actas-sv.html`.
+
 Documento de referencia del motor de reglas que decide si un acta **entra al
 cómputo** o queda **observada**. Implementado en tres capas que dicen exactamente
 lo mismo:
