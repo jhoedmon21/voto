@@ -41,3 +41,33 @@ tsconfig.tsbuildinfo
 
 # Backups de limpieza de actas (datos de digitacion sensibles)
 backend/backups/
+
+# Capturas y logs de verificación del módulo de segunda vuelta
+.tmp_*.png
+.sv_*.log
+.sv_*.err
+
+# Bases de datos locales y artefactos temporales de verificación
+backend/*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Capturas y volcados de sesión del crawler ONPE (cookies de sesión, WAF)
+onpe-scraper/data/perfiles/
+onpe-scraper/data/perfil_*/
+onpe-scraper/data/onpe_waf/
+onpe-scraper/data/*cookies*.json
+
+# Archivos sueltos de depuración en la raíz y capturas de trabajo locales
+.tmp_*.html
+tmp-dni-*
+tmp/*
+!.gitignore
+screenshots/
+
+# Documentos con datos personales (DNI, padrones y reportes nominales).
+# El código y los scripts que los generan sí se versionan; el contenido no.
+dni/*.jpeg
+dni/*.pdf
+ll/
