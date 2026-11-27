@@ -94,3 +94,6 @@ onpe_etl/__pycache__/
 # Salidas de los scripts de descubrimiento: llevan el token de la sesion ONPE
 onpe_etl/data/login*.json
 onpe_etl/data/.token.txt
+
+# Scripts de prueba que pegan a mano un hash bcrypt real de la cuenta demo
+backend/scratch/
