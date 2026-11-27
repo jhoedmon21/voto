@@ -68,9 +68,9 @@ class TestElectorBuscar(unittest.TestCase):
 
         c = _cliente()
         cls.h_dig = _login(c, "digitador.global@computoarequipa.gob.pe",
-                           "Digitador.Global2026")
+                           "Demo.Voto2026!")
         cls.h_resp = _login(c, "resp.paucarpata@computoarequipa.gob.pe",
-                            "Distrital.Paucarpata2026")
+                            "Demo.Voto2026!")
 
     def test_ficha_por_mesa(self):
         with _cliente() as c:

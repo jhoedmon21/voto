@@ -53,7 +53,7 @@ def _jpg() -> bytes:
 
 
 def _login(email: str = "admin@computoarequipa.gob.pe",
-           clave: str = "Admin.Arequipa2026") -> dict:
+           clave: str = "Demo.Voto2026!") -> dict:
     r = CLIENTE.post("/api/auth/login", json={"email": email, "contrasena": clave})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
@@ -240,7 +240,7 @@ class TestRegistroPersoneros(unittest.TestCase):
     def test_personero_no_puede_registrar_a_otros(self):
         # Cuenta demo de personero sembrada por seed_auth.
         suyo = _login("personero.paucarpata@computoarequipa.gob.pe",
-                      "Personero.Paucarpata2026")
+                      "Demo.Voto2026!")
         r = CLIENTE.post("/api/sv/personeros",
                          json=_alta(suyo, dni="47001199"), headers=suyo)
         self.assertEqual(r.status_code, 403, r.text)
@@ -393,7 +393,7 @@ class TestGestionPersonero(unittest.TestCase):
     def test_personero_no_puede_editar_ni_eliminar(self):
         creado = self._crear("47110005")
         suyo = _login("personero.paucarpata@computoarequipa.gob.pe",
-                      "Personero.Paucarpata2026")
+                      "Demo.Voto2026!")
         editar = CLIENTE.patch(f"/api/sv/personeros/{creado['usuario_id']}",
                                json={"telefono": "959000000"}, headers=suyo)
         self.assertEqual(editar.status_code, 403, editar.text)
@@ -635,7 +635,7 @@ class TestMoverPersoneroDeDistrito(unittest.TestCase):
     def test_un_responsable_no_se_lleva_personeros_de_su_distrito(self):
         creado = self._crear("47220004")
         distrital = _login("resp.paucarpata@computoarequipa.gob.pe",
-                           "Distrital.Paucarpata2026")
+                           "Demo.Voto2026!")
 
         r = CLIENTE.patch(
             f"/api/sv/personeros/{creado['usuario_id']}",
@@ -932,7 +932,7 @@ class TestCoordinadorDeLocal(unittest.TestCase):
 
     def test_un_responsable_no_asigna_fuera_de_su_distrito(self):
         distrital = _login("resp.paucarpata@computoarequipa.gob.pe",
-                           "Distrital.Paucarpata2026")
+                           "Demo.Voto2026!")
         coord = self._cuenta("47330001")
         r = CLIENTE.patch(f"/api/sv/locales/{self._venue()}/coordinador",
                           json={"usuario_id": coord.id}, headers=distrital)
@@ -1077,7 +1077,7 @@ class TestMesasSinPersonero(unittest.TestCase):
 
     def test_personero_no_ve_la_cobertura(self):
         suyo = _login("personero.paucarpata@computoarequipa.gob.pe",
-                      "Personero.Paucarpata2026")
+                      "Demo.Voto2026!")
         r = CLIENTE.get("/api/sv/personeros/mesas", params={"ubigeo": self.UBIGEO},
                         headers=suyo)
         self.assertEqual(r.status_code, 403, r.text)

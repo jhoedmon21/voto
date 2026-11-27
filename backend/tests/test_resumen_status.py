@@ -71,9 +71,9 @@ class TestResumenStatus(unittest.TestCase):
 
         c = _cliente()
         cls.h_dig = _login(c, "digitador.global@computoarequipa.gob.pe",
-                           "Digitador.Global2026")
+                           "Demo.Voto2026!")
         cls.h_resp = _login(c, "resp.paucarpata@computoarequipa.gob.pe",
-                            "Distrital.Paucarpata2026")
+                            "Demo.Voto2026!")
 
     def test_agregado_base_single_query_shape(self):
         with _cliente() as c:

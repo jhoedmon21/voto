@@ -152,8 +152,13 @@ http://192.168.1.11:3000
 | Campo | Valor |
 |---|---|
 | Correo | `admin@computoarequipa.gob.pe` |
-| Contraseña | `Admin.Arequipa2026` |
+| Contraseña | `Demo.Voto2026!` |
 | Rol | `SUPER_ADMIN` (sembrado por `backend/app/services/seed_auth.py`) |
+
+> Esa contraseña es **solo del prototipo local**. Antes de exponer el sistema en
+> cualquier entorno real, define `SEED_DEMO_CLAVE` en `backend/.env` con otra
+> clave y cambia las de los usuarios ya sembrados: el seed no sobreescribe
+> contraseñas existentes.
 
 ### Credenciales: WhatsApp, Excel y restauración
 

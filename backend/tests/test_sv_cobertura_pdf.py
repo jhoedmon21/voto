@@ -53,7 +53,7 @@ TRES_MESAS = ("996201", "996202", "996203")
 def _login() -> dict:
     r = CLIENTE.post("/api/auth/login", json={
         "email": "admin@computoarequipa.gob.pe",
-        "contrasena": "Admin.Arequipa2026",
+        "contrasena": "Demo.Voto2026!",
     })
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}

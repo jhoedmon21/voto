@@ -85,7 +85,7 @@ npm run dev
 ```
 
 - Config: `backend/.env` (ver `backend/.env.example`). **A fecha de verificación el `.env` activo apunta a SQLite** (`sqlite:///./votopaucarpata.db`), no a PostgreSQL.
-- Login demo: `admin@computoarequipa.gob.pe` / `Admin.Arequipa2026` (SUPER_ADMIN; lo siembra `app/services/seed_auth.py` al arrancar).
+- Login demo: `admin@computoarequipa.gob.pe` / `Demo.Voto2026!` (SUPER_ADMIN; lo siembra `app/services/seed_auth.py` al arrancar). Solo válido en local: para un entorno real, fijar `SEED_DEMO_CLAVE` antes del primer arranque.
 - Verificación de arquitectura: `python -m tools.validate_schema` (verificar en cada entorno) **POR CONFIRMAR**.
 
 ## 4. Estructura de carpetas (2 niveles)

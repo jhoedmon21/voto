@@ -25,7 +25,7 @@ def main() -> None:
         # Login
         if pagina.locator("#login-email").count():
             pagina.fill("#login-email", "admin@computoarequipa.gob.pe")
-            pagina.fill("#login-clave", "Admin.Arequipa2026")
+            pagina.fill("#login-clave", "Demo.Voto2026!")
             pagina.click("button[type=submit]")
             pagina.wait_for_timeout(3500)
 

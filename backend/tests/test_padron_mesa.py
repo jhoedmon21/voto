@@ -83,11 +83,11 @@ class TestPadronMesa(unittest.TestCase):
 
         c = _cliente()
         cls.h_admin = _login(c, "admin@computoarequipa.gob.pe",
-                             "Admin.Arequipa2026")
+                             "Demo.Voto2026!")
         cls.h_dig = _login(c, "digitador.global@computoarequipa.gob.pe",
-                           "Digitador.Global2026")
+                           "Demo.Voto2026!")
         cls.h_pers = _login(c, "personero.paucarpata@computoarequipa.gob.pe",
-                            "Personero.Paucarpata2026")
+                            "Demo.Voto2026!")
 
     def _mesa(self, numero: str) -> Table:
         db = SessionLocal()

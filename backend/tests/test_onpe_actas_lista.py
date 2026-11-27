@@ -98,9 +98,9 @@ class TestOnpeActasLista(unittest.TestCase):
         db.close()
 
         cls.h_dig = _login("digitador.global@computoarequipa.gob.pe",
-                           "Digitador.Global2026")
+                           "Demo.Voto2026!")
         cls.h_resp = _login("resp.paucarpata@computoarequipa.gob.pe",
-                            "Distrital.Paucarpata2026")
+                            "Demo.Voto2026!")
 
     # ------------------------------------------------------------------
     def test01_401_sin_token(self):

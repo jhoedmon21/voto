@@ -299,14 +299,19 @@ registrado; con PostgreSQL real aplica.
 Usuarios demo (contraseñas en `backend/sql/seed_auth_arequipa.sql`, el seed del
 prototipo usa las mismas):
 
+Todas usan la misma clave demo, `Demo.Voto2026!`; se sobreescribe con la
+variable de entorno `SEED_DEMO_CLAVE` antes del primer arranque. **No sirve
+para un entorno real**: el seed solo crea usuarios que no existen, así que en
+producción hay que dar de alta las cuentas con sus propias claves.
+
 | Rol | Email | Contraseña | Alcance |
 |---|---|---|---|
-| `SUPER_ADMIN` | `admin@computoarequipa.gob.pe` | `Admin.Arequipa2026` | Toda la región |
-| `COORD_PROVINCIAL` | `coord.arequipa@computoarequipa.gob.pe` | `Coord.Arequipa2026` | Provincia Arequipa (`040100`) |
-| `COORD_PROVINCIAL` | `coord.caylloma@computoarequipa.gob.pe` | `Coord.Caylloma2026` | Provincia Caylloma (`040500`) |
-| `RESPONSABLE_DISTRITAL` | `resp.paucarpata@computoarequipa.gob.pe` | `Distrital.Paucarpata2026` | Paucarpata (`040112`) |
-| `RESPONSABLE_DISTRITAL` | `resp.yanahuara@computoarequipa.gob.pe` | `Distrital.Yanahuara2026` | Yanahuara (`040126`) |
-| `PERSONERO` | `personero.paucarpata@computoarequipa.gob.pe` | `Personero.Paucarpata2026` | Paucarpata (`040112`) |
+| `SUPER_ADMIN` | `admin@computoarequipa.gob.pe` | `Demo.Voto2026!` | Toda la región |
+| `COORD_PROVINCIAL` | `coord.arequipa@computoarequipa.gob.pe` | `Demo.Voto2026!` | Provincia Arequipa (`040100`) |
+| `COORD_PROVINCIAL` | `coord.caylloma@computoarequipa.gob.pe` | `Demo.Voto2026!` | Provincia Caylloma (`040500`) |
+| `RESPONSABLE_DISTRITAL` | `resp.paucarpata@computoarequipa.gob.pe` | `Demo.Voto2026!` | Paucarpata (`040112`) |
+| `RESPONSABLE_DISTRITAL` | `resp.yanahuara@computoarequipa.gob.pe` | `Demo.Voto2026!` | Yanahuara (`040126`) |
+| `PERSONERO` | `personero.paucarpata@computoarequipa.gob.pe` | `Demo.Voto2026!` | Paucarpata (`040112`) |
 
 **Pruebas** (`python tests/test_auth.py`, 20 casos sobre base temporal, sin red):
 bcrypt y tokens, login/401/423, 403 por rol, rotación de token, revocación,

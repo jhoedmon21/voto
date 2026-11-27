@@ -18,17 +18,17 @@ BEGIN;
 INSERT INTO usuarios (email, dni, nombres, apellidos, telefono, password_hash, rol)
 VALUES
     ('admin@computoarequipa.gob.pe',        '40000001', 'Rosa',    'Delgado Vela',    '959000001',
-     crypt('Admin.Arequipa2026',  gen_salt('bf', 12)), 'SUPER_ADMIN'),
+     crypt('Demo.Voto2026!',  gen_salt('bf', 12)), 'SUPER_ADMIN'),
     ('coord.arequipa@computoarequipa.gob.pe','40000002', 'Iván',    'Paredes Chávez',  '959000002',
-     crypt('Coord.Arequipa2026',  gen_salt('bf', 12)), 'COORD_PROVINCIAL'),
+     crypt('Demo.Voto2026!',  gen_salt('bf', 12)), 'COORD_PROVINCIAL'),
     ('coord.caylloma@computoarequipa.gob.pe','40000003', 'Milagros','Huanca Sullo',    '959000003',
-     crypt('Coord.Caylloma2026',  gen_salt('bf', 12)), 'COORD_PROVINCIAL'),
+     crypt('Demo.Voto2026!',  gen_salt('bf', 12)), 'COORD_PROVINCIAL'),
     ('resp.paucarpata@computoarequipa.gob.pe','40000004', 'Jorge',  'Mamani Quispe',   '959000004',
-     crypt('Distrital.Paucarpata2026', gen_salt('bf', 12)), 'RESPONSABLE_DISTRITAL'),
+     crypt('Demo.Voto2026!', gen_salt('bf', 12)), 'RESPONSABLE_DISTRITAL'),
     ('resp.yanahuara@computoarequipa.gob.pe','40000005', 'Lucía',    'Bustinza Flores', '959000005',
-     crypt('Distrital.Yanahuara2026', gen_salt('bf', 12)), 'RESPONSABLE_DISTRITAL'),
+     crypt('Demo.Voto2026!', gen_salt('bf', 12)), 'RESPONSABLE_DISTRITAL'),
     ('personero.paucarpata@computoarequipa.gob.pe', '40000006', 'Abel', 'Cáceres Puma', '959000006',
-     crypt('Personero.Paucarpata2026', gen_salt('bf', 12)), 'PERSONERO')
+     crypt('Demo.Voto2026!', gen_salt('bf', 12)), 'PERSONERO')
 ON CONFLICT (email) DO NOTHING;
 
 -- ---------------------------------------------------------------------------
@@ -115,4 +115,4 @@ COMMIT;
 --
 -- Login (bcrypt) desde Python, con la misma semilla:
 --   import bcrypt
---   bcrypt.checkpw(b'Admin.Arequipa2026', hash_de_la_db.encode())
+--   bcrypt.checkpw(b'Demo.Voto2026!', hash_de_la_db.encode())

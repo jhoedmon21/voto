@@ -98,9 +98,9 @@ class TestEndpoints(unittest.TestCase):
 
         c = _cliente()
         cls.h_dig = _login(c, "digitador.global@computoarequipa.gob.pe",
-                           "Digitador.Global2026")
+                           "Demo.Voto2026!")
         cls.h_resp = _login(c, "resp.paucarpata@computoarequipa.gob.pe",
-                            "Distrital.Paucarpata2026")
+                            "Demo.Voto2026!")
 
     def test_data_y_pdf(self):
         with _cliente() as c:
@@ -153,7 +153,7 @@ class TestEndpoints(unittest.TestCase):
         with _cliente() as c:
             admin = c.post("/api/auth/login", json={
                 "email": "admin@computoarequipa.gob.pe",
-                "contrasena": "Admin.Arequipa2026"}).json()
+                "contrasena": "Demo.Voto2026!"}).json()
             h = {"Authorization": "Bearer " + admin["token"]}
             r = c.get("/api/v1/personeros/1/credencial-data", headers=h)
             self.assertEqual(r.status_code, 404)

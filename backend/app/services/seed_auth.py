@@ -7,6 +7,7 @@ que las credenciales de prueba existen desde el primer arranque.
 from __future__ import annotations
 
 import logging
+import os
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -16,23 +17,28 @@ from app.core.security import hash_password
 
 logger = logging.getLogger(__name__)
 
+# Contraseña de los usuarios demo. Se puede sobreescribir con SEED_DEMO_CLAVE
+# en el entorno (recomendado fuera de un prototipo local) para no dejar una
+# credencial conocida en el código.
+CLAVE_DEMO = os.getenv("SEED_DEMO_CLAVE", "").strip() or "Demo.Voto2026!"
+
 # (email, dni, nombres, apellidos, telefono, rol, contraseña, [alcance ubigeo])
 USUARIOS_DEMO = [
     ("admin@computoarequipa.gob.pe", "40000001", "Rosa", "Delgado Vela",
-     "959000001", "SUPER_ADMIN", "Admin.Arequipa2026", []),
+     "959000001", "SUPER_ADMIN", CLAVE_DEMO, []),
     ("coord.arequipa@computoarequipa.gob.pe", "40000002", "Iván", "Paredes Chávez",
-     "959000002", "COORD_PROVINCIAL", "Coord.Arequipa2026", ["040100"]),
+     "959000002", "COORD_PROVINCIAL", CLAVE_DEMO, ["040100"]),
     ("coord.caylloma@computoarequipa.gob.pe", "40000003", "Milagros", "Huanca Sullo",
-     "959000003", "COORD_PROVINCIAL", "Coord.Caylloma2026", ["040500"]),
+     "959000003", "COORD_PROVINCIAL", CLAVE_DEMO, ["040500"]),
     ("resp.paucarpata@computoarequipa.gob.pe", "40000004", "Jorge", "Mamani Quispe",
-     "959000004", "RESPONSABLE_DISTRITAL", "Distrital.Paucarpata2026", ["040112"]),
+     "959000004", "RESPONSABLE_DISTRITAL", CLAVE_DEMO, ["040112"]),
     ("resp.yanahuara@computoarequipa.gob.pe", "40000005", "Lucía", "Bustinza Flores",
-     "959000005", "RESPONSABLE_DISTRITAL", "Distrital.Yanahuara2026", ["040126"]),
+     "959000005", "RESPONSABLE_DISTRITAL", CLAVE_DEMO, ["040126"]),
     ("personero.paucarpata@computoarequipa.gob.pe", "40000006", "Abel", "Cáceres Puma",
-     "959000006", "PERSONERO", "Personero.Paucarpata2026", ["040112"]),
+     "959000006", "PERSONERO", CLAVE_DEMO, ["040112"]),
     # Digitador Global: alcance nacional (sin filas en usuario_alcance).
     ("digitador.global@computoarequipa.gob.pe", "40000009", "Elena", "Quispe Vargas",
-     "959000009", "DIGITADOR_GLOBAL", "Digitador.Global2026", []),
+     "959000009", "DIGITADOR_GLOBAL", CLAVE_DEMO, []),
 ]
 
 ROL_A_PREFIJO = {

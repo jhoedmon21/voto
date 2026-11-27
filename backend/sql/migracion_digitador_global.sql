@@ -124,7 +124,7 @@ COMMENT ON FUNCTION fn_es_rol_global(TEXT) IS
 INSERT INTO usuarios (email, dni, nombres, apellidos, telefono, password_hash, rol)
 SELECT 'digitador.global@computoarequipa.gob.pe',
        '40000009', 'Elena', 'Quispe Vargas', '959000009',
-       crypt('Digitador.Global2026', gen_salt('bf', 12)),
+       crypt('Demo.Voto2026!', gen_salt('bf', 12)),
        'DIGITADOR_GLOBAL'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE email = 'digitador.global@computoarequipa.gob.pe')
 ON CONFLICT (email) DO NOTHING;

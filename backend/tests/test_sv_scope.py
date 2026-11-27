@@ -54,7 +54,7 @@ MESAS_B1 = ("995201",)
 def _login_admin() -> dict:
     r = CLIENTE.post("/api/auth/login", json={
         "email": "admin@computoarequipa.gob.pe",
-        "contrasena": "Admin.Arequipa2026",
+        "contrasena": "Demo.Voto2026!",
     })
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}

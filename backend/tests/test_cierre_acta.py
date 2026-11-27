@@ -321,7 +321,7 @@ class TestFlujoRegistro(unittest.TestCase):
         with TestClient(app) as c:
             r = c.post("/api/auth/login", json={
                 "email": "digitador.global@computoarequipa.gob.pe",
-                "contrasena": "Digitador.Global2026",
+                "contrasena": "Demo.Voto2026!",
             })
             assert r.status_code == 200, r.text
             cls.headers = {"Authorization": f"Bearer {r.json()['token']}"}

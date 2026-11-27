@@ -31,11 +31,11 @@ from app.main import app  # noqa: E402
 from app.core.database import SessionLocal, engine  # noqa: E402
 
 CLAVES = {
-    "admin@computoarequipa.gob.pe": "Admin.Arequipa2026",
-    "coord.arequipa@computoarequipa.gob.pe": "Coord.Arequipa2026",
-    "coord.caylloma@computoarequipa.gob.pe": "Coord.Caylloma2026",
-    "resp.paucarpata@computoarequipa.gob.pe": "Distrital.Paucarpata2026",
-    "personero.paucarpata@computoarequipa.gob.pe": "Personero.Paucarpata2026",
+    "admin@computoarequipa.gob.pe": "Demo.Voto2026!",
+    "coord.arequipa@computoarequipa.gob.pe": "Demo.Voto2026!",
+    "coord.caylloma@computoarequipa.gob.pe": "Demo.Voto2026!",
+    "resp.paucarpata@computoarequipa.gob.pe": "Demo.Voto2026!",
+    "personero.paucarpata@computoarequipa.gob.pe": "Demo.Voto2026!",
 }
 
 
@@ -180,7 +180,7 @@ class TestLoginYRoles(unittest.TestCase):
             # El 6to, incluso con la clave correcta, está bloqueado
             r = c.post("/api/auth/login", json={
                 "email": email,
-                "contrasena": "Distrital.Yanahuara2026",
+                "contrasena": "Demo.Voto2026!",
             })
             self.assertEqual(r.status_code, 423)
 
@@ -274,7 +274,7 @@ class TestAuditoria(unittest.TestCase):
         with _cliente() as c:
             c.post("/api/auth/login", json={
                 "email": "admin@computoarequipa.gob.pe",
-                "contrasena": "Admin.Arequipa2026",
+                "contrasena": "Demo.Voto2026!",
             })
             c.post("/api/auth/login", json={
                 "email": "admin@computoarequipa.gob.pe", "contrasena": "mala",
@@ -296,7 +296,7 @@ class TestAuditoria(unittest.TestCase):
         with _cliente() as c:
             r = c.post("/api/auth/login", json={
                 "email": "admin@computoarequipa.gob.pe",
-                "contrasena": "Admin.Arequipa2026",
+                "contrasena": "Demo.Voto2026!",
             })
             token = r.json()["token"]
         db = SessionLocal()
